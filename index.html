@@ -92,28 +92,28 @@
       return item.meterModel || '';
     }
 
-    // Platzierung der Bogenbeschriftung sauber neben dem Bogen ohne Überschneidung
+    // Kompakte Platzierung der Bogenbeschriftung nah am Bogen ohne Überschneidung
     function getBendLabelLayout(inDir, outDir) {
       const key = `${inDir}->${outDir}`;
       switch (key) {
         case 'right->up':
-          return { x: 86, y: 12, anchor: 'start' };
+          return { x: 64, y: 8, anchor: 'start' };
         case 'right->down':
-          return { x: 86, y: -12, anchor: 'start' };
+          return { x: 64, y: -8, anchor: 'start' };
         case 'left->up':
-          return { x: -86, y: 12, anchor: 'end' };
+          return { x: -64, y: 8, anchor: 'end' };
         case 'left->down':
-          return { x: -86, y: -12, anchor: 'end' };
+          return { x: -64, y: -8, anchor: 'end' };
         case 'up->right':
-          return { x: 24, y: -76, anchor: 'start' };
+          return { x: 14, y: -56, anchor: 'start' };
         case 'up->left':
-          return { x: -24, y: -76, anchor: 'end' };
+          return { x: -14, y: -56, anchor: 'end' };
         case 'down->right':
-          return { x: -24, y: 78, anchor: 'end' };
+          return { x: -14, y: 58, anchor: 'end' };
         case 'down->left':
-          return { x: 24, y: 78, anchor: 'start' };
+          return { x: 14, y: 58, anchor: 'start' };
         default:
-          return { x: 86, y: 0, anchor: 'start' };
+          return { x: 64, y: 0, anchor: 'start' };
       }
     }
 
@@ -1488,3 +1488,4 @@
   </script>
 </body>
 </html>
+
