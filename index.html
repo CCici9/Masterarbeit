@@ -236,12 +236,11 @@
     }
 
     // ============================================================================
-    // Hilfs-Renderer für Bemaßung mit Pfeilen beim 90°-Bogen
+    // Hilfs-Renderer für Bemaßung mit Pfeilen nach außen beim 90°-Bogen
     // ============================================================================
     function BendDimensionLines({ inDir, outDir, pIn, pCorner, pOut, h1, l1, l2 }) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
-      const labelLayout = getBendLabelLayout(inDir, outDir);
       const flangeThick = 7;
       const flangeHalf = h1 + 10;
 
@@ -265,27 +264,12 @@
         y: pCorner.y
       };
 
+      // Maßlinie 1 nach außen legen (weg vom Bogeninnenraum / Ausgangsschenkel)
       const isInHoriz = inVec.dx !== 0;
-      const inSignY =
-        labelLayout.y > 0
-          ? -1
-          : labelLayout.y < 0
-          ? 1
-          : outVec.dy !== 0
-          ? -outVec.dy
-          : 1;
-      const inSignX =
-        labelLayout.x > 0
-          ? -1
-          : labelLayout.x < 0
-          ? 1
-          : outVec.dx !== 0
-          ? -outVec.dx
-          : 1;
+      const inSignY = outVec.dy !== 0 ? -outVec.dy : 1;
+      const inSignX = outVec.dx !== 0 ? -outVec.dx : 1;
+      const offset1 = flangeHalf + 22;
 
-      const offset1 = flangeHalf + 20;
-
-      // Maß 1: entlang des Eingangsschenkels
       let dim1;
       if (isInHoriz) {
         const lineY = pIn.y + inSignY * offset1;
@@ -340,26 +324,11 @@
         );
       }
 
-      // Maß 2: entlang des Ausgangsschenkels (von Außenkante Ausgangsflansch bis Mittellinie Eingangsschenkel)
+      // Maßlinie 2 nach außen legen (weg vom Bogeninnenraum / Eingangsschenkel)
       const isOutHoriz = outVec.dx !== 0;
-      const outSignY =
-        labelLayout.y > 0
-          ? -1
-          : labelLayout.y < 0
-          ? 1
-          : inVec.dy !== 0
-          ? -inVec.dy
-          : 1;
-      const outSignX =
-        labelLayout.x > 0
-          ? -1
-          : labelLayout.x < 0
-          ? 1
-          : inVec.dx !== 0
-          ? -inVec.dx
-          : 1;
-
-      const offset2 = flangeHalf + 20;
+      const outSignY = inVec.dy !== 0 ? -inVec.dy : 1;
+      const outSignX = inVec.dx !== 0 ? -inVec.dx : 1;
+      const offset2 = flangeHalf + 22;
 
       let dim2;
       if (isOutHoriz) {
@@ -1526,7 +1495,7 @@
                     <>
                       <div>
                         <label className="block text-[11px] font-bold mb-1" style={{ color: '#626262' }}>
-                          Länge Schenkel 1 (mm)
+                          Länge 1 (mm)
                         </label>
                         <input
                           type="number"
@@ -1545,7 +1514,7 @@
                       </div>
                       <div>
                         <label className="block text-[11px] font-bold mb-1" style={{ color: '#626262' }}>
-                          Länge Schenkel 2 (mm)
+                          Länge 2 (mm)
                         </label>
                         <input
                           type="number"
