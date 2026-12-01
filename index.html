@@ -97,13 +97,13 @@
       const key = `${inDir}->${outDir}`;
       switch (key) {
         case 'right->up':
-          return { x: 64, y: 8, anchor: 'start' };
+          return { x: 42, y: 18, anchor: 'start' };
         case 'right->down':
-          return { x: 64, y: -8, anchor: 'start' };
+          return { x: 42, y: -18, anchor: 'start' };
         case 'left->up':
-          return { x: -64, y: 8, anchor: 'end' };
+          return { x: -42, y: 18, anchor: 'end' };
         case 'left->down':
-          return { x: -64, y: -8, anchor: 'end' };
+          return { x: -42, y: -18, anchor: 'end' };
         case 'up->right':
           return { x: 14, y: -56, anchor: 'start' };
         case 'up->left':
@@ -113,7 +113,7 @@
         case 'down->left':
           return { x: 14, y: 58, anchor: 'start' };
         default:
-          return { x: 64, y: 0, anchor: 'start' };
+          return { x: 42, y: 18, anchor: 'start' };
       }
     }
 
@@ -1488,4 +1488,3 @@
   </script>
 </body>
 </html>
-
