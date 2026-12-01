@@ -99,28 +99,28 @@
       return { l1, l2 };
     }
 
-    // Sinnvolle Platzierung der Bogenbeschriftung (90°-Bogen + DN/PN) außerhalb von Rohr & Maßlinien
+    // Beschriftung (90°-Bogen + DN/PN) auf die Innenseite bzw. freie Seite legen, da die Maße am größeren Bogen liegen
     function getBendLabelLayout(inDir, outDir) {
       const key = `${inDir}->${outDir}`;
       switch (key) {
         case 'right->up':
-          return { x: 48, y: 20, anchor: 'start' };
+          return { x: 24, y: -56, anchor: 'start' };
         case 'right->down':
-          return { x: 48, y: -20, anchor: 'start' };
+          return { x: 24, y: 62, anchor: 'start' };
         case 'left->up':
-          return { x: -48, y: 20, anchor: 'end' };
+          return { x: -24, y: -56, anchor: 'end' };
         case 'left->down':
-          return { x: -48, y: -20, anchor: 'end' };
+          return { x: -24, y: 62, anchor: 'end' };
         case 'up->right':
-          return { x: -26, y: -64, anchor: 'end' };
-        case 'up->left':
-          return { x: 26, y: -64, anchor: 'start' };
-        case 'down->right':
-          return { x: -26, y: 70, anchor: 'end' };
-        case 'down->left':
-          return { x: 26, y: 70, anchor: 'start' };
-        default:
           return { x: 48, y: 20, anchor: 'start' };
+        case 'up->left':
+          return { x: -48, y: 20, anchor: 'end' };
+        case 'down->right':
+          return { x: 48, y: -20, anchor: 'start' };
+        case 'down->left':
+          return { x: -48, y: -20, anchor: 'end' };
+        default:
+          return { x: 24, y: -56, anchor: 'start' };
       }
     }
 
@@ -236,17 +236,16 @@
     }
 
     // ============================================================================
-    // Hilfs-Renderer für Bemaßung mit Pfeilen (Außenkante Flansch -> Mittellinie)
-    // Beide Bemaßungen liegen konsequent auf der Außenseite des 90°-Bogens
+    // Bemaßung am größeren Bogen (Außenkante Flansch -> Mittellinie)
     // ============================================================================
     function BendDimensionLines({ inDir, outDir, pIn, pCorner, pOut, h1, l1, l2 }) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
       const flangeThick = 7;
       const flangeHalf = h1 + 10;
-      const dimOffset = flangeHalf + 22;
+      const dimOffset = flangeHalf + 24;
 
-      // Maß 1: entlang des Eingangsschenkels von Außenkante Eingangsflansch bis Mittellinie Ausgangsschenkel
+      // Außenkante Eingangsflansch bis Mittellinie Ausgangsschenkel (entlang inDir)
       const start1 = {
         x: pIn.x - inVec.dx * flangeThick,
         y: pIn.y - inVec.dy * flangeThick
@@ -256,7 +255,7 @@
         y: pCorner.y
       };
 
-      // Maß 2: entlang des Ausgangsschenkels von Außenkante Ausgangsflansch bis Mittellinie Eingangsschenkel
+      // Außenkante Ausgangsflansch bis Mittellinie Eingangsschenkel (entlang outDir)
       const start2 = {
         x: pOut.x + outVec.dx * flangeThick,
         y: pOut.y + outVec.dy * flangeThick
@@ -266,11 +265,11 @@
         y: pCorner.y
       };
 
-      // Für einen horizontalen Schenkel liegt die Bogen-Außenseite gegenüber outVec.dy (falls vertikal)
-      // Für einen vertikalen Schenkel liegt die Bogen-Außenseite gegenüber outVec.dx (falls horizontal)
+      // Größerer Bogen (Außenradius): liegt gegenüber outVec bzw. inVec
       const isInHoriz = inVec.dx !== 0;
       let dim1;
       if (isInHoriz) {
+        // Bogen krümmt sich nach outVec.dy -> größerer Bogen liegt auf der Seite -outVec.dy
         const outerSignY = outVec.dy !== 0 ? -outVec.dy : 1;
         const lineY = pIn.y + outerSignY * dimOffset;
         const extStartY = pIn.y + outerSignY * (flangeHalf + 2);
@@ -298,6 +297,7 @@
           </g>
         );
       } else {
+        // Vertikaler Eingangsschenkel -> größerer Bogen liegt auf der Seite -outVec.dx
         const outerSignX = outVec.dx !== 0 ? -outVec.dx : 1;
         const lineX = pIn.x + outerSignX * dimOffset;
         const extStartX = pIn.x + outerSignX * (flangeHalf + 2);
@@ -327,7 +327,7 @@
         );
       }
 
-      // Für den Ausgangsschenkel liegt die Bogen-Außenseite gegenüber inVec (entgegengesetzt zur Einströmrichtung)
+      // Maß 2 am Ausgangsschenkel: größerer Bogen liegt gegenüber inVec
       const isOutHoriz = outVec.dx !== 0;
       let dim2;
       if (isOutHoriz) {
