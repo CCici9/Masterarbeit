@@ -104,23 +104,23 @@
       const key = `${inDir}->${outDir}`;
       switch (key) {
         case 'right->up':
-          return { x: 46, y: 20, anchor: 'start' };
+          return { x: 48, y: 20, anchor: 'start' };
         case 'right->down':
-          return { x: 46, y: -20, anchor: 'start' };
+          return { x: 48, y: -20, anchor: 'start' };
         case 'left->up':
-          return { x: -46, y: 20, anchor: 'end' };
+          return { x: -48, y: 20, anchor: 'end' };
         case 'left->down':
-          return { x: -46, y: -20, anchor: 'end' };
+          return { x: -48, y: -20, anchor: 'end' };
         case 'up->right':
-          return { x: -24, y: -62, anchor: 'end' };
+          return { x: -26, y: -64, anchor: 'end' };
         case 'up->left':
-          return { x: 24, y: -62, anchor: 'start' };
+          return { x: 26, y: -64, anchor: 'start' };
         case 'down->right':
-          return { x: -24, y: 68, anchor: 'end' };
+          return { x: -26, y: 70, anchor: 'end' };
         case 'down->left':
-          return { x: 24, y: 68, anchor: 'start' };
+          return { x: 26, y: 70, anchor: 'start' };
         default:
-          return { x: 46, y: 20, anchor: 'start' };
+          return { x: 48, y: 20, anchor: 'start' };
       }
     }
 
@@ -209,10 +209,10 @@
         nodes.forEach((n) => {
           const pts = n.isBend ? [n.pIn, n.pCorner, n.pOut] : [n.pIn, n.pOut];
           pts.forEach((pt) => {
-            minX = Math.min(minX, pt.x - 140);
+            minX = Math.min(minX, pt.x - 150);
             maxX = Math.max(maxX, pt.x + 150);
-            minY = Math.min(minY, pt.y - 130);
-            maxY = Math.max(maxY, pt.y + 130);
+            minY = Math.min(minY, pt.y - 140);
+            maxY = Math.max(maxY, pt.y + 140);
           });
 
           if (n.isBend) {
@@ -236,15 +236,17 @@
     }
 
     // ============================================================================
-    // Hilfs-Renderer für Bemaßung mit Pfeilen nach außen beim 90°-Bogen
+    // Hilfs-Renderer für Bemaßung mit Pfeilen (Außenkante Flansch -> Mittellinie)
+    // Beide Bemaßungen liegen konsequent auf der Außenseite des 90°-Bogens
     // ============================================================================
     function BendDimensionLines({ inDir, outDir, pIn, pCorner, pOut, h1, l1, l2 }) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
       const flangeThick = 7;
       const flangeHalf = h1 + 10;
+      const dimOffset = flangeHalf + 22;
 
-      // Außenkante Eingangsflansch bis Mittellinie Ausgangsschenkel (entlang inDir)
+      // Maß 1: entlang des Eingangsschenkels von Außenkante Eingangsflansch bis Mittellinie Ausgangsschenkel
       const start1 = {
         x: pIn.x - inVec.dx * flangeThick,
         y: pIn.y - inVec.dy * flangeThick
@@ -254,7 +256,7 @@
         y: pCorner.y
       };
 
-      // Außenkante Ausgangsflansch bis Mittellinie Eingangsschenkel (entlang outDir)
+      // Maß 2: entlang des Ausgangsschenkels von Außenkante Ausgangsflansch bis Mittellinie Eingangsschenkel
       const start2 = {
         x: pOut.x + outVec.dx * flangeThick,
         y: pOut.y + outVec.dy * flangeThick
@@ -264,23 +266,22 @@
         y: pCorner.y
       };
 
-      // Maßlinie 1 nach außen legen (weg vom Bogeninnenraum / Ausgangsschenkel)
+      // Für einen horizontalen Schenkel liegt die Bogen-Außenseite gegenüber outVec.dy (falls vertikal)
+      // Für einen vertikalen Schenkel liegt die Bogen-Außenseite gegenüber outVec.dx (falls horizontal)
       const isInHoriz = inVec.dx !== 0;
-      const inSignY = outVec.dy !== 0 ? -outVec.dy : 1;
-      const inSignX = outVec.dx !== 0 ? -outVec.dx : 1;
-      const offset1 = flangeHalf + 22;
-
       let dim1;
       if (isInHoriz) {
-        const lineY = pIn.y + inSignY * offset1;
-        const extStartY = pIn.y + inSignY * (flangeHalf + 2);
-        const extEndY = pCorner.y + inSignY * (flangeHalf + 2);
+        const outerSignY = outVec.dy !== 0 ? -outVec.dy : 1;
+        const lineY = pIn.y + outerSignY * dimOffset;
+        const extStartY = pIn.y + outerSignY * (flangeHalf + 2);
+        const extEndY = pCorner.y + outerSignY * (flangeHalf + 2);
         const midX = (start1.x + end1.x) / 2;
-        const textY = inSignY > 0 ? lineY + 15 : lineY - 6;
+        const textY = outerSignY > 0 ? lineY + 15 : lineY - 6;
+
         dim1 = (
           <g>
-            <line x1={start1.x} y1={extStartY} x2={start1.x} y2={lineY + inSignY * 5} stroke="#8A8988" strokeWidth={1.3} />
-            <line x1={end1.x} y1={extEndY} x2={end1.x} y2={lineY + inSignY * 5} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={start1.x} y1={extStartY} x2={start1.x} y2={lineY + outerSignY * 5} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={end1.x} y1={extEndY} x2={end1.x} y2={lineY + outerSignY * 5} stroke="#8A8988" strokeWidth={1.3} />
             <line
               x1={start1.x + inVec.dx * 3}
               y1={lineY}
@@ -297,16 +298,18 @@
           </g>
         );
       } else {
-        const lineX = pIn.x + inSignX * offset1;
-        const extStartX = pIn.x + inSignX * (flangeHalf + 2);
-        const extEndX = pCorner.x + inSignX * (flangeHalf + 2);
+        const outerSignX = outVec.dx !== 0 ? -outVec.dx : 1;
+        const lineX = pIn.x + outerSignX * dimOffset;
+        const extStartX = pIn.x + outerSignX * (flangeHalf + 2);
+        const extEndX = pCorner.x + outerSignX * (flangeHalf + 2);
         const midY = (start1.y + end1.y) / 2;
-        const textX = inSignX > 0 ? lineX + 7 : lineX - 7;
-        const anchor = inSignX > 0 ? 'start' : 'end';
+        const textX = outerSignX > 0 ? lineX + 7 : lineX - 7;
+        const anchor = outerSignX > 0 ? 'start' : 'end';
+
         dim1 = (
           <g>
-            <line x1={extStartX} y1={start1.y} x2={lineX + inSignX * 5} y2={start1.y} stroke="#8A8988" strokeWidth={1.3} />
-            <line x1={extEndX} y1={end1.y} x2={lineX + inSignX * 5} y2={end1.y} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={extStartX} y1={start1.y} x2={lineX + outerSignX * 5} y2={start1.y} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={extEndX} y1={end1.y} x2={lineX + outerSignX * 5} y2={end1.y} stroke="#8A8988" strokeWidth={1.3} />
             <line
               x1={lineX}
               y1={start1.y + inVec.dy * 3}
@@ -324,23 +327,21 @@
         );
       }
 
-      // Maßlinie 2 nach außen legen (weg vom Bogeninnenraum / Eingangsschenkel)
+      // Für den Ausgangsschenkel liegt die Bogen-Außenseite gegenüber inVec (entgegengesetzt zur Einströmrichtung)
       const isOutHoriz = outVec.dx !== 0;
-      const outSignY = inVec.dy !== 0 ? -inVec.dy : 1;
-      const outSignX = inVec.dx !== 0 ? -inVec.dx : 1;
-      const offset2 = flangeHalf + 22;
-
       let dim2;
       if (isOutHoriz) {
-        const lineY = pOut.y + outSignY * offset2;
-        const extStartY = pOut.y + outSignY * (flangeHalf + 2);
-        const extEndY = pCorner.y + outSignY * (flangeHalf + 2);
+        const outerSignY = inVec.dy !== 0 ? -inVec.dy : 1;
+        const lineY = pOut.y + outerSignY * dimOffset;
+        const extStartY = pOut.y + outerSignY * (flangeHalf + 2);
+        const extEndY = pCorner.y + outerSignY * (flangeHalf + 2);
         const midX = (start2.x + end2.x) / 2;
-        const textY = outSignY > 0 ? lineY + 15 : lineY - 6;
+        const textY = outerSignY > 0 ? lineY + 15 : lineY - 6;
+
         dim2 = (
           <g>
-            <line x1={start2.x} y1={extStartY} x2={start2.x} y2={lineY + outSignY * 5} stroke="#8A8988" strokeWidth={1.3} />
-            <line x1={end2.x} y1={extEndY} x2={end2.x} y2={lineY + outSignY * 5} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={start2.x} y1={extStartY} x2={start2.x} y2={lineY + outerSignY * 5} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={end2.x} y1={extEndY} x2={end2.x} y2={lineY + outerSignY * 5} stroke="#8A8988" strokeWidth={1.3} />
             <line
               x1={start2.x + outVec.dx * 3}
               y1={lineY}
@@ -357,16 +358,18 @@
           </g>
         );
       } else {
-        const lineX = pOut.x + outSignX * offset2;
-        const extStartX = pOut.x + outSignX * (flangeHalf + 2);
-        const extEndX = pCorner.x + outSignX * (flangeHalf + 2);
+        const outerSignX = inVec.dx !== 0 ? -inVec.dx : 1;
+        const lineX = pOut.x + outerSignX * dimOffset;
+        const extStartX = pOut.x + outerSignX * (flangeHalf + 2);
+        const extEndX = pCorner.x + outerSignX * (flangeHalf + 2);
         const midY = (start2.y + end2.y) / 2;
-        const textX = outSignX > 0 ? lineX + 7 : lineX - 7;
-        const anchor = outSignX > 0 ? 'start' : 'end';
+        const textX = outerSignX > 0 ? lineX + 7 : lineX - 7;
+        const anchor = outerSignX > 0 ? 'start' : 'end';
+
         dim2 = (
           <g>
-            <line x1={extStartX} y1={start2.y} x2={lineX + outSignX * 5} y2={start2.y} stroke="#8A8988" strokeWidth={1.3} />
-            <line x1={extEndX} y1={end2.y} x2={lineX + outSignX * 5} y2={end2.y} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={extStartX} y1={start2.y} x2={lineX + outerSignX * 5} y2={start2.y} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={extEndX} y1={end2.y} x2={lineX + outerSignX * 5} y2={end2.y} stroke="#8A8988" strokeWidth={1.3} />
             <line
               x1={lineX}
               y1={start2.y + outVec.dy * 3}
