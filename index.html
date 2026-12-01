@@ -43,16 +43,16 @@
     const NOZZLE_SIZES = ['1/2"', '1"', '3/4"'];
 
     const COMPONENT_CATALOG = [
-      { typ: 'Armatur', label: 'Armatur', defaultLen: 0, inChain: false },
+      { typ: 'Armatur', label: 'Armatur', defaultLen: 150, inChain: true },
       { typ: 'Reduzierung', label: 'Reduzierung', defaultLen: 150, inChain: true },
       { typ: 'Kompensator', label: 'Kompensator', defaultLen: 150, inChain: true },
       { typ: 'Zähler', label: 'Zähler', defaultLen: 171, inChain: true },
-      { typ: '90°-Bogen', label: '90°-Bogen', defaultLen: 0, inChain: false },
+      { typ: '90°-Bogen', label: '90°-Bogen', defaultLen: 200, inChain: true },
       { typ: 'Stahlrohr', label: 'Stahlrohr', defaultLen: 200, inChain: true }
     ];
 
     const DIR_VECTORS = {
-      right: { dx: 1, dy: 0, label: 'Horizontal' },
+      right: { dx: 1, dy: 0, label: 'Horizontal (→)' },
       left: { dx: -1, dy: 0, label: 'Horizontal (←)' },
       up: { dx: 0, dy: -1, label: 'Vertikal (↑)' },
       down: { dx: 0, dy: 1, label: 'Vertikal (↓)' }
@@ -294,7 +294,7 @@
               </text>
               {item.inChain && (
                 <text x={0} y={23} fontSize={12} fontWeight="bold" fill="#FF4C4C" textAnchor="middle">
-                  {item.length} mm
+                  {item.length || 0} mm
                 </text>
               )}
             </g>
@@ -543,7 +543,7 @@
                 fill="#012F60"
                 textAnchor="middle"
               >
-                {item.length} mm
+                {item.length || 0} mm
               </text>
             </g>
           )}
@@ -584,7 +584,7 @@
                 fill="#012F60"
                 textAnchor="start"
               >
-                {item.length} mm
+                {item.length || 0} mm
               </text>
             </g>
           )}
@@ -696,16 +696,16 @@
             ) : (
               <g transform={`translate(${offsetX}, ${offsetY})`}>
                 <line
-                  x1={startPoint.x - startVec.dx * 44}
-                  y1={startPoint.y - startVec.dy * 44}
+                  x1={startPoint.x - startVec.dx * 46}
+                  y1={startPoint.y - startVec.dy * 46}
                   x2={startPoint.x}
                   y2={startPoint.y}
                   stroke="#012F60"
                   strokeWidth={3.5}
                 />
                 <line
-                  x1={startPoint.x - startVec.dx * 40}
-                  y1={startPoint.y - startVec.dy * 40}
+                  x1={startPoint.x - startVec.dx * 42}
+                  y1={startPoint.y - startVec.dy * 42}
                   x2={startPoint.x - startVec.dx * 12}
                   y2={startPoint.y - startVec.dy * 12}
                   stroke="#0363FF"
@@ -996,9 +996,10 @@
                 </div>
 
                 <div className="flex items-center p-1 rounded-xl" style={{ backgroundColor: '#FFFFFF', border: '1px solid #D6D5D4' }}>
-                  <span className="text-[11px] font-bold px-2 hidden sm:inline" style={{ color: '#626262' }}>Lage:</span>
+                  <span className="text-[11px] font-bold px-2 hidden sm:inline" style={{ color: '#626262' }}>Fließrichtung:</span>
                   {[
-                    { id: 'right', label: 'Horizontal' },
+                    { id: 'right', label: 'Horizontal (→)' },
+                    { id: 'left', label: 'Horizontal (←)' },
                     { id: 'down', label: 'Vertikal (↓)' },
                     { id: 'up', label: 'Vertikal (↑)' }
                   ].map((opt) => (
@@ -1454,3 +1455,4 @@
   </script>
 </body>
 </html>
+           
