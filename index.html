@@ -92,6 +92,19 @@
       return item.meterModel || '';
     }
 
+    function getBendLabelOffset(inDir, outDir) {
+      const inVec = DIR_VECTORS[inDir];
+      const outVec = DIR_VECTORS[outDir];
+      const isHorizontalIn = inDir === 'right' || inDir === 'left';
+      const horizVec = isHorizontalIn ? inVec : outVec;
+      const vertVec = isHorizontalIn ? outVec : inVec;
+
+      return {
+        x: horizVec.dx * 82,
+        y: vertVec.dy * 12
+      };
+    }
+
     // ============================================================================
     // 2D-Pfad- & Bounding-Box-Berechnung für alle Bauteile
     // ============================================================================
@@ -182,6 +195,16 @@
             minY = Math.min(minY, pt.y - 120);
             maxY = Math.max(maxY, pt.y + 120);
           });
+
+          if (n.isBend) {
+            const bOff = getBendLabelOffset(n.inDir, n.outDir);
+            const lx = n.pCorner.x + bOff.x;
+            const ly = n.pCorner.y + bOff.y;
+            minX = Math.min(minX, lx - 74);
+            maxX = Math.max(maxX, lx + 74);
+            minY = Math.min(minY, ly - 40);
+            maxY = Math.max(maxY, ly + 40);
+          }
         });
       }
 
@@ -228,8 +251,7 @@
           y: pCorner.y - (nIn.y * sign + nOut.y * sign) * h1 * 0.55
         };
 
-        const labelOffsetX = (-inVec.dx - outVec.dx) * 38;
-        const labelOffsetY = (-inVec.dy - outVec.dy) * 38;
+        const labelOffset = getBendLabelOffset(inDir, outDir);
 
         return (
           <g onClick={onSelect} className="cursor-pointer">
@@ -237,7 +259,7 @@
               <circle
                 cx={pCorner.x}
                 cy={pCorner.y}
-                r={62}
+                r={56}
                 fill="rgba(255, 76, 76, 0.14)"
                 stroke="#FF4C4C"
                 strokeWidth={2.5}
@@ -284,7 +306,7 @@
               />
             </g>
 
-            <g transform={`translate(${pCorner.x + labelOffsetX}, ${pCorner.y + labelOffsetY})`}>
+            <g transform={`translate(${pCorner.x + labelOffset.x}, ${pCorner.y + labelOffset.y})`}>
               <rect x={-64} y={-24} width={128} height={item.inChain ? 54 : 38} rx={6} fill="#FFFFFF" stroke="#012F60" strokeWidth={1.4} />
               <text x={0} y={-8} fontSize={11.5} fontWeight="bold" fill="#012F60" textAnchor="middle">
                 90°-Bogen
@@ -1455,4 +1477,3 @@
   </script>
 </body>
 </html>
-           
