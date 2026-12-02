@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -100,19 +99,18 @@
       return { l1, l2 };
     }
 
-    // Beschriftung (90°-Bogen + DN/PN) relativ zu pCorner an den markierten Positionen
-    // außerhalb von Rohren, Maßlinien und anderen Beschriftungen
+    // Beschriftung (90°-Bogen + DN/PN) relativ zu pCorner exakt an den markierten Kreuzen
     function getBendLabelLayout(inDir, outDir) {
       const key = `${inDir}->${outDir}`;
       const layouts = {
-        'right->up': { x: -62, y: -22, anchor: 'end' },
-        'up->right': { x: 62, y: -22, anchor: 'start' },
-        'down->right': { x: -62, y: 26, anchor: 'end' },
-        'down->left': { x: 62, y: 26, anchor: 'start' },
-        'left->up': { x: 62, y: -22, anchor: 'start' },
-        'up->left': { x: -62, y: -22, anchor: 'end' },
-        'right->down': { x: 62, y: -22, anchor: 'start' },
-        'left->down': { x: -62, y: -22, anchor: 'end' }
+        'right->up': { x: -54, y: -14, anchor: 'end' },
+        'up->right': { x: 54, y: -14, anchor: 'start' },
+        'down->right': { x: -54, y: -22, anchor: 'end' },
+        'down->left': { x: 54, y: -22, anchor: 'start' },
+        'left->up': { x: 54, y: -14, anchor: 'start' },
+        'up->left': { x: -54, y: -14, anchor: 'end' },
+        'right->down': { x: 54, y: -22, anchor: 'start' },
+        'left->down': { x: -54, y: -22, anchor: 'end' }
       };
 
       if (layouts[key]) return layouts[key];
@@ -123,8 +121,8 @@
       const diagY = outVec.dy - inVec.dy;
       const len = Math.hypot(diagX, diagY) || 1;
       return {
-        x: (diagX / len) * 66,
-        y: (diagY / len) * 66,
+        x: (diagX / len) * 58,
+        y: (diagY / len) * 58,
         anchor: diagX < 0 ? 'end' : 'start'
       };
     }
