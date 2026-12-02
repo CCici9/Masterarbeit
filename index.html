@@ -112,21 +112,23 @@
       };
     }
 
-    // Maßtext direkt auf der Linie:
-    // - isVerticalLine = true  -> Text vertikal gedreht (-90°) auf der Linie
-    // - isVerticalLine = false -> Text horizontal auf der Linie
+    // Maßtext direkt auf der Linie (mit weißem Halo für gute Lesbarkeit auf der Linie)
     function DimensionOnLine({ x, y, text, isVerticalLine }) {
       return (
         <g transform={isVerticalLine ? `translate(${x}, ${y}) rotate(-90)` : `translate(${x}, ${y})`}>
-          <rect
-            x={-27}
-            y={-8}
-            width={54}
-            height={15}
-            rx={3}
+          <text
+            x={0}
+            y={4}
+            fontSize={11.5}
+            fontWeight="bold"
             fill="#FFFFFF"
-            opacity="0.95"
-          />
+            stroke="#FFFFFF"
+            strokeWidth={4}
+            strokeLinejoin="round"
+            textAnchor="middle"
+          >
+            {text}
+          </text>
           <text
             x={0}
             y={4}
@@ -254,25 +256,23 @@
 
     // ============================================================================
     // Bemaßung am 90°-Bogen:
-    // - Hilfslinien setzen exakt ohne Lücke an den äußersten Flanschkanten an
-    // - Horizontale Maßlinien -> horizontale Zahl auf der Linie
-    // - Vertikale Maßlinien   -> vertikale Zahl (-90°) auf der Linie
+    // Übernimmt die Flansch-Ankerlogik der geraden Bauteile (äußere Flanschkante
+    // an pIn / pOut) und setzt die Maßzahlen direkt auf die jeweilige Maßlinie.
     // ============================================================================
     function BendDimensionLines({ inDir, outDir, pIn, pCorner, pOut, h1, l1, l2 }) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
-      const flangeThick = 7;
       const flangeHalf = h1 + 10;
       const offsetDist = flangeHalf + 26;
 
-      // Äußerste Flanschkanten (exaktes Ende der jeweiligen Flanschverbindung)
-      const outerFlangeInEdge = {
-        x: pIn.x - inVec.dx * flangeThick - inVec.dy * flangeHalf,
-        y: pIn.y - inVec.dy * flangeThick + inVec.dx * flangeHalf
+      // Äußere Kante des Eingangs- und Ausgangsflansches (identische Geometrie wie bei geraden Bauteilen)
+      const flangeInOuter = {
+        x: pIn.x - inVec.dy * flangeHalf,
+        y: pIn.y + inVec.dx * flangeHalf
       };
-      const outerFlangeOutEdge = {
-        x: pOut.x + outVec.dx * flangeThick + outVec.dy * flangeHalf,
-        y: pOut.y + outVec.dy * flangeThick - outVec.dx * flangeHalf
+      const flangeOutOuter = {
+        x: pOut.x + outVec.dy * flangeHalf,
+        y: pOut.y - outVec.dx * flangeHalf
       };
 
       const apex1 = {
@@ -288,16 +288,15 @@
       const side1 = { x: -outVec.dx, y: -outVec.dy };
       let dim1;
       if (inVec.dx !== 0) {
-        // Horizontale Maßlinie -> horizontaler Text auf der Linie
         const lineY = pIn.y + side1.y * offsetDist;
-        const xA = outerFlangeInEdge.x;
+        const xA = flangeInOuter.x;
         const xB = apex1.x;
         const signX = Math.sign(xB - xA) || 1;
         const midX = (xA + xB) / 2;
 
         dim1 = (
           <g>
-            <line x1={xA} y1={outerFlangeInEdge.y} x2={xA} y2={lineY} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={xA} y1={flangeInOuter.y} x2={xA} y2={lineY} stroke="#8A8988" strokeWidth={1.3} />
             <line x1={xB} y1={pCorner.y + side1.y * h1} x2={xB} y2={lineY} stroke="#8A8988" strokeWidth={1.3} />
             <line
               x1={xA + signX * 2}
@@ -313,16 +312,15 @@
           </g>
         );
       } else {
-        // Vertikale Maßlinie -> vertikaler Text (-90°) auf der Linie
         const lineX = pIn.x + side1.x * offsetDist;
-        const yA = outerFlangeInEdge.y;
+        const yA = flangeInOuter.y;
         const yB = apex1.y;
         const signY = Math.sign(yB - yA) || 1;
         const midY = (yA + yB) / 2;
 
         dim1 = (
           <g>
-            <line x1={outerFlangeInEdge.x} y1={yA} x2={lineX} y2={yA} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={flangeInOuter.x} y1={yA} x2={lineX} y2={yA} stroke="#8A8988" strokeWidth={1.3} />
             <line x1={pCorner.x + side1.x * h1} y1={yB} x2={lineX} y2={yB} stroke="#8A8988" strokeWidth={1.3} />
             <line
               x1={lineX}
@@ -343,17 +341,16 @@
       const side2 = { x: inVec.dx, y: inVec.dy };
       let dim2;
       if (outVec.dx !== 0) {
-        // Horizontale Maßlinie -> horizontaler Text auf der Linie
         const lineY = pOut.y + side2.y * offsetDist;
         const xA = apex2.x;
-        const xB = outerFlangeOutEdge.x;
+        const xB = flangeOutOuter.x;
         const signX = Math.sign(xB - xA) || 1;
         const midX = (xA + xB) / 2;
 
         dim2 = (
           <g>
             <line x1={xA} y1={pCorner.y + side2.y * h1} x2={xA} y2={lineY} stroke="#8A8988" strokeWidth={1.3} />
-            <line x1={xB} y1={outerFlangeOutEdge.y} x2={xB} y2={lineY} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={xB} y1={flangeOutOuter.y} x2={xB} y2={lineY} stroke="#8A8988" strokeWidth={1.3} />
             <line
               x1={xA + signX * 2}
               y1={lineY}
@@ -368,17 +365,16 @@
           </g>
         );
       } else {
-        // Vertikale Maßlinie -> vertikaler Text (-90°) auf der Linie
         const lineX = pOut.x + side2.x * offsetDist;
         const yA = apex2.y;
-        const yB = outerFlangeOutEdge.y;
+        const yB = flangeOutOuter.y;
         const signY = Math.sign(yB - yA) || 1;
         const midY = (yA + yB) / 2;
 
         dim2 = (
           <g>
             <line x1={pCorner.x + side2.x * h1} y1={yA} x2={lineX} y2={yA} stroke="#8A8988" strokeWidth={1.3} />
-            <line x1={outerFlangeOutEdge.x} y1={yB} x2={lineX} y2={yB} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={flangeOutOuter.x} y1={yB} x2={lineX} y2={yB} stroke="#8A8988" strokeWidth={1.3} />
             <line
               x1={lineX}
               y1={yA + signY * 2}
@@ -728,7 +724,6 @@
             </g>
           )}
 
-          {/* Horizontales Teil: horizontale Maßlinie mit horizontaler Zahl auf der Linie */}
           {item.inChain && !isVerticalSeg && (
             <g>
               <line
@@ -766,7 +761,6 @@
             </g>
           )}
 
-          {/* Vertikales Teil: vertikale Maßlinie mit vertikaler Zahl (-90°) auf der Linie */}
           {item.inChain && isVerticalSeg && (
             <g>
               <line
