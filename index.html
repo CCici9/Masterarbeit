@@ -99,18 +99,18 @@
       return { l1, l2 };
     }
 
-    // Beschriftung (90°-Bogen + DN/PN) relativ zu pCorner exakt an den markierten Kreuzen
+    // Beschriftung (90°-Bogen + DN/PN) relativ zu pCorner exakt in den markierten Bereichen
     function getBendLabelLayout(inDir, outDir) {
       const key = `${inDir}->${outDir}`;
       const layouts = {
-        'right->up': { x: 54, y: 44, anchor: 'start' },
-        'right->down': { x: -54, y: -44, anchor: 'end' },
-        'left->up': { x: -54, y: 44, anchor: 'end' },
-        'left->down': { x: 54, y: -44, anchor: 'start' },
-        'up->right': { x: -54, y: 44, anchor: 'end' },
-        'up->left': { x: 54, y: 44, anchor: 'start' },
-        'down->right': { x: 54, y: -44, anchor: 'start' },
-        'down->left': { x: -54, y: -44, anchor: 'end' }
+        'down->right': { x: -102, y: -56, anchor: 'end' },
+        'right->up': { x: 102, y: 56, anchor: 'start' },
+        'right->down': { x: -102, y: -56, anchor: 'end' },
+        'left->up': { x: -102, y: 56, anchor: 'end' },
+        'left->down': { x: 102, y: -56, anchor: 'start' },
+        'up->right': { x: -102, y: 56, anchor: 'end' },
+        'up->left': { x: 102, y: 56, anchor: 'start' },
+        'down->left': { x: 102, y: -56, anchor: 'start' }
       };
 
       if (layouts[key]) return layouts[key];
@@ -121,7 +121,7 @@
       const diagY = outVec.dy - inVec.dy;
       const len = Math.hypot(diagX, diagY) || 1;
       return {
-        x: (diagX / len) * 60,
+        x: (diagX / len) * 110,
         y: (diagY / len) * 60,
         anchor: diagX < 0 ? 'end' : 'start'
       };
