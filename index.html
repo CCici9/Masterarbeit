@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -99,18 +100,19 @@
       return { l1, l2 };
     }
 
-    // Positionierung der Beschriftung relativ zu pCorner außerhalb der Maßlinien
+    // Beschriftung (90°-Bogen + DN/PN) relativ zu pCorner an den markierten Positionen
+    // außerhalb von Rohren, Maßlinien und anderen Beschriftungen
     function getBendLabelLayout(inDir, outDir) {
       const key = `${inDir}->${outDir}`;
       const layouts = {
-        'right->up': { x: -34, y: -74, anchor: 'end' },
-        'up->right': { x: 34, y: -74, anchor: 'start' },
-        'right->down': { x: 34, y: -74, anchor: 'start' },
-        'down->right': { x: -34, y: 76, anchor: 'end' },
-        'left->up': { x: 34, y: -74, anchor: 'start' },
-        'up->left': { x: -34, y: -74, anchor: 'end' },
-        'left->down': { x: -34, y: -74, anchor: 'end' },
-        'down->left': { x: 34, y: 76, anchor: 'start' }
+        'right->up': { x: -62, y: -22, anchor: 'end' },
+        'up->right': { x: 62, y: -22, anchor: 'start' },
+        'down->right': { x: -62, y: 26, anchor: 'end' },
+        'down->left': { x: 62, y: 26, anchor: 'start' },
+        'left->up': { x: 62, y: -22, anchor: 'start' },
+        'up->left': { x: -62, y: -22, anchor: 'end' },
+        'right->down': { x: 62, y: -22, anchor: 'start' },
+        'left->down': { x: -62, y: -22, anchor: 'end' }
       };
 
       if (layouts[key]) return layouts[key];
@@ -123,7 +125,7 @@
       return {
         x: (diagX / len) * 66,
         y: (diagY / len) * 66,
-        anchor: 'middle'
+        anchor: diagX < 0 ? 'end' : 'start'
       };
     }
 
@@ -258,8 +260,8 @@
             const bOff = getBendLabelLayout(n.inDir, n.outDir);
             const lx = n.pCorner.x + bOff.x;
             const ly = n.pCorner.y + bOff.y;
-            minX = Math.min(minX, lx - 140);
-            maxX = Math.max(maxX, lx + 140);
+            minX = Math.min(minX, lx - 160);
+            maxX = Math.max(maxX, lx + 160);
             minY = Math.min(minY, ly - 50);
             maxY = Math.max(maxY, ly + 50);
           }
