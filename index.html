@@ -99,12 +99,10 @@
       return { l1, l2 };
     }
 
-    // Beschriftung (90°-Bogen + DN/PN) exakt auf der Außenseite (konvexer Bogenrücken):
-    // up -> right: oben links | right -> up: unten rechts
+    // Beschriftung (90°-Bogen + DN/PN) auf der konvexen Außenseite des Bogens
     function getBendLabelLayout(inDir, outDir) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
-      // Konvexe Ecke liegt in Richtung (+inVec - outVec)
       const cx = inVec.dx - outVec.dx;
       const cy = inVec.dy - outVec.dy;
       return {
@@ -226,11 +224,9 @@
     }
 
     // ============================================================================
-    // Bemaßung am 90°-Bogen exakt nach deiner Skizze (bbf662ed):
-    // - Maß 1 (entlang inDir): auf der konvexen Seite (-outVec),
-    //   von Außenkante Eingangsflansch bis äußere Scheitellinie des Bogens (pCorner + outVec * h1)
-    // - Maß 2 (entlang outDir): auf der konvexen Seite (+inVec),
-    //   von äußerer Scheitellinie des Bogens (pCorner - inVec * h1) bis Außenkante Ausgangsflansch
+    // Bemaßung am 90°-Bogen:
+    // Hilfs- und Maßlinien sitzen direkt an der äußeren Flanschspitze (flangeHalf)
+    // und an der äußeren Scheitellinie des Bogens.
     // ============================================================================
     function BendDimensionLines({ inDir, outDir, pIn, pCorner, pOut, h1, l1, l2 }) {
       const inVec = DIR_VECTORS[inDir];
@@ -239,39 +235,34 @@
       const flangeHalf = h1 + 10;
       const offsetDist = flangeHalf + 26;
 
-      // Außenkante Eingangsflansch
-      const outerFlangeIn = {
-        x: pIn.x - inVec.dx * flangeThick,
-        y: pIn.y - inVec.dy * flangeThick
+      // Äußerste Flanschpunkte (Ende der Flanschverbindung quer zur Rohrrichtung)
+      const outerFlangeInEdge = {
+        x: pIn.x - inVec.dx * flangeThick - inVec.dy * flangeHalf,
+        y: pIn.y - inVec.dy * flangeThick + inVec.dx * flangeHalf
+      };
+      const outerFlangeOutEdge = {
+        x: pOut.x + outVec.dx * flangeThick + outVec.dy * flangeHalf,
+        y: pOut.y + outVec.dy * flangeThick - outVec.dx * flangeHalf
       };
 
-      // Außenkante Ausgangsflansch
-      const outerFlangeOut = {
-        x: pOut.x + outVec.dx * flangeThick,
-        y: pOut.y + outVec.dy * flangeThick
-      };
-
-      // Äußere Scheitellinie des Bogens für Maß 1 (in Richtung outVec)
+      // Äußere Scheitellinien des Bogens
       const apex1 = {
         x: pCorner.x + outVec.dx * h1,
         y: pCorner.y + outVec.dy * h1
       };
-
-      // Äußere Scheitellinie des Bogens für Maß 2 (in Richtung -inVec)
       const apex2 = {
         x: pCorner.x - inVec.dx * h1,
         y: pCorner.y - inVec.dy * h1
       };
 
-      // --- Maß 1: entlang inDir, verschoben in Richtung -outVec ---
+      // --- Maß 1: entlang inDir, auf der konvexen Seite (-outVec) ---
       const side1 = { x: -outVec.dx, y: -outVec.dy };
       let dim1;
       if (inVec.dx !== 0) {
-        // Horizontal (z. B. right->up: unten | right->down: oben)
         const lineY = pIn.y + side1.y * offsetDist;
-        const extStartY = pIn.y + side1.y * (flangeHalf + 2);
+        const extStartY = outerFlangeInEdge.y;
         const extEndY = pCorner.y + side1.y * (h1 + 2);
-        const xA = outerFlangeIn.x;
+        const xA = outerFlangeInEdge.x;
         const xB = apex1.x;
         const signX = Math.sign(xB - xA) || 1;
         const midX = (xA + xB) / 2;
@@ -297,11 +288,10 @@
           </g>
         );
       } else {
-        // Vertikal (z. B. up->right: links | up->left: rechts)
         const lineX = pIn.x + side1.x * offsetDist;
-        const extStartX = pIn.x + side1.x * (flangeHalf + 2);
+        const extStartX = outerFlangeInEdge.x;
         const extEndX = pCorner.x + side1.x * (h1 + 2);
-        const yA = outerFlangeIn.y;
+        const yA = outerFlangeInEdge.y;
         const yB = apex1.y;
         const signY = Math.sign(yB - yA) || 1;
         const midY = (yA + yB) / 2;
@@ -329,16 +319,15 @@
         );
       }
 
-      // --- Maß 2: entlang outDir, verschoben in Richtung +inVec ---
+      // --- Maß 2: entlang outDir, auf der konvexen Seite (+inVec) ---
       const side2 = { x: inVec.dx, y: inVec.dy };
       let dim2;
       if (outVec.dx !== 0) {
-        // Horizontal (z. B. up->right: oben | down->right: unten)
         const lineY = pOut.y + side2.y * offsetDist;
         const extStartY = pCorner.y + side2.y * (h1 + 2);
-        const extEndY = pOut.y + side2.y * (flangeHalf + 2);
+        const extEndY = outerFlangeOutEdge.y;
         const xA = apex2.x;
-        const xB = outerFlangeOut.x;
+        const xB = outerFlangeOutEdge.x;
         const signX = Math.sign(xB - xA) || 1;
         const midX = (xA + xB) / 2;
         const textY = side2.y < 0 ? lineY - 7 : lineY + 16;
@@ -363,12 +352,11 @@
           </g>
         );
       } else {
-        // Vertikal (z. B. right->up: rechts | left->up: links)
         const lineX = pOut.x + side2.x * offsetDist;
         const extStartX = pCorner.x + side2.x * (h1 + 2);
-        const extEndX = pOut.x + side2.x * (flangeHalf + 2);
+        const extEndX = outerFlangeOutEdge.x;
         const yA = apex2.y;
-        const yB = outerFlangeOut.y;
+        const yB = outerFlangeOutEdge.y;
         const signY = Math.sign(yB - yA) || 1;
         const midY = (yA + yB) / 2;
         const textX = side2.x > 0 ? lineX + 8 : lineX - 8;
