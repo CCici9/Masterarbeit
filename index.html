@@ -99,18 +99,30 @@
       return { l1, l2 };
     }
 
-    // Einheitlicher Abstand zum Bogen-Scheitel (pCorner) auf der äußeren Diagonalen
-    const BEND_LABEL_DIST = 58;
-
+    // Gleichmäßiger Abstand relativ zu pCorner im jeweils freien Bereich der Bogenrichtung
     function getBendLabelLayout(inDir, outDir) {
+      const key = `${inDir}->${outDir}`;
+      const layouts = {
+        'right->up': { x: 46, y: 44, anchor: 'middle' },
+        'up->right': { x: -24, y: -54, anchor: 'middle' },
+        'right->down': { x: 24, y: -54, anchor: 'middle' },
+        'down->right': { x: -46, y: 44, anchor: 'middle' },
+        'left->up': { x: -46, y: 44, anchor: 'middle' },
+        'up->left': { x: 24, y: -54, anchor: 'middle' },
+        'left->down': { x: -24, y: -54, anchor: 'middle' },
+        'down->left': { x: 46, y: 44, anchor: 'middle' }
+      };
+
+      if (layouts[key]) return layouts[key];
+
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
       const diagX = outVec.dx - inVec.dx;
       const diagY = outVec.dy - inVec.dy;
       const len = Math.hypot(diagX, diagY) || 1;
       return {
-        x: (diagX / len) * BEND_LABEL_DIST,
-        y: (diagY / len) * BEND_LABEL_DIST,
+        x: (diagX / len) * 58,
+        y: (diagY / len) * 58,
         anchor: 'middle'
       };
     }
