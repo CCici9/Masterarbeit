@@ -99,8 +99,21 @@
       return { l1, l2 };
     }
 
-    // Allgemeine, einheitliche Positionierung der Beschriftung (90°-Bogen + DN/PN)
+    // Beschriftung (90°-Bogen + DN/PN) gezielt im freien Eckbereich relativ zu pCorner
     function getBendLabelLayout(inDir, outDir) {
+      if (inDir === 'up' && outDir === 'right') {
+        return { x: -26, y: -12, anchor: 'end' };
+      }
+      if (inDir === 'up' && outDir === 'left') {
+        return { x: 26, y: -12, anchor: 'start' };
+      }
+      if (inDir === 'down' && outDir === 'right') {
+        return { x: -26, y: 18, anchor: 'end' };
+      }
+      if (inDir === 'down' && outDir === 'left') {
+        return { x: 26, y: 18, anchor: 'start' };
+      }
+
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
       const cx = inVec.dx - outVec.dx;
@@ -1710,3 +1723,4 @@
   </script>
 </body>
 </html>
+Wie sieht es jetzt mit dem Abstand beim oberen und unteren Bogen aus – sitzt der Text nah genug an der Markierung oder soll er noch ein kleines Stück näher an den Bogen ran?
