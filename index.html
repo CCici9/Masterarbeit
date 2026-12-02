@@ -100,7 +100,7 @@
     }
 
     // Ausgangspunkt ist der Schnittpunkt der beiden Bemaßungslinien (xLine, yLine).
-    // Abstand um 10 % reduziert gegenüber der vorherigen Variante.
+    // Abstand gegenüber der vorherigen Variante noch einmal um 20 % reduziert.
     function getBendLabelLayout(inDir, outDir, h1 = 20.5) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
@@ -123,8 +123,8 @@
       const dirX = xLine >= 0 ? 1 : -1;
       const dirY = yLine >= 0 ? 1 : -1;
 
-      const distX = 8 * 0.9;
-      const distY = (dirY > 0 ? 14 : 6) * 0.9;
+      const distX = 8 * 0.9 * 0.8;
+      const distY = (dirY > 0 ? 14 : 6) * 0.9 * 0.8;
 
       return {
         x: xLine + dirX * distX,
