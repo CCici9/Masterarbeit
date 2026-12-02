@@ -99,18 +99,18 @@
       return { l1, l2 };
     }
 
-    // Gleichmäßiger Abstand relativ zu pCorner im jeweils freien Bereich der Bogenrichtung
+    // Positionierung der Beschriftung relativ zu pCorner außerhalb der Maßlinien
     function getBendLabelLayout(inDir, outDir) {
       const key = `${inDir}->${outDir}`;
       const layouts = {
-        'right->up': { x: 46, y: 44, anchor: 'middle' },
-        'up->right': { x: -24, y: -54, anchor: 'middle' },
-        'right->down': { x: 24, y: -54, anchor: 'middle' },
-        'down->right': { x: -46, y: 44, anchor: 'middle' },
-        'left->up': { x: -46, y: 44, anchor: 'middle' },
-        'up->left': { x: 24, y: -54, anchor: 'middle' },
-        'left->down': { x: -24, y: -54, anchor: 'middle' },
-        'down->left': { x: 46, y: 44, anchor: 'middle' }
+        'right->up': { x: -34, y: -74, anchor: 'end' },
+        'up->right': { x: 34, y: -74, anchor: 'start' },
+        'right->down': { x: 34, y: -74, anchor: 'start' },
+        'down->right': { x: -34, y: 76, anchor: 'end' },
+        'left->up': { x: 34, y: -74, anchor: 'start' },
+        'up->left': { x: -34, y: -74, anchor: 'end' },
+        'left->down': { x: -34, y: -74, anchor: 'end' },
+        'down->left': { x: 34, y: 76, anchor: 'start' }
       };
 
       if (layouts[key]) return layouts[key];
@@ -121,8 +121,8 @@
       const diagY = outVec.dy - inVec.dy;
       const len = Math.hypot(diagX, diagY) || 1;
       return {
-        x: (diagX / len) * 58,
-        y: (diagY / len) * 58,
+        x: (diagX / len) * 66,
+        y: (diagY / len) * 66,
         anchor: 'middle'
       };
     }
