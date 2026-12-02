@@ -112,7 +112,7 @@
       };
     }
 
-    // Maßtext direkt auf der Linie (mit weißem Halo für gute Lesbarkeit auf der Linie)
+    // Maßtext direkt auf der Linie (für 90°-Bogen)
     function DimensionOnLine({ x, y, text, isVerticalLine }) {
       return (
         <g transform={isVerticalLine ? `translate(${x}, ${y}) rotate(-90)` : `translate(${x}, ${y})`}>
@@ -255,9 +255,7 @@
     }
 
     // ============================================================================
-    // Bemaßung am 90°-Bogen:
-    // Übernimmt die Flansch-Ankerlogik der geraden Bauteile (äußere Flanschkante
-    // an pIn / pOut) und setzt die Maßzahlen direkt auf die jeweilige Maßlinie.
+    // Bemaßung am 90°-Bogen
     // ============================================================================
     function BendDimensionLines({ inDir, outDir, pIn, pCorner, pOut, h1, l1, l2 }) {
       const inVec = DIR_VECTORS[inDir];
@@ -265,7 +263,6 @@
       const flangeHalf = h1 + 10;
       const offsetDist = flangeHalf + 26;
 
-      // Äußere Kante des Eingangs- und Ausgangsflansches (identische Geometrie wie bei geraden Bauteilen)
       const flangeInOuter = {
         x: pIn.x - inVec.dy * flangeHalf,
         y: pIn.y + inVec.dx * flangeHalf
@@ -284,7 +281,6 @@
         y: pCorner.y - inVec.dy * h1
       };
 
-      // --- Maß 1: entlang inDir ---
       const side1 = { x: -outVec.dx, y: -outVec.dy };
       let dim1;
       if (inVec.dx !== 0) {
@@ -337,7 +333,6 @@
         );
       }
 
-      // --- Maß 2: entlang outDir ---
       const side2 = { x: inVec.dx, y: inVec.dy };
       let dim2;
       if (outVec.dx !== 0) {
@@ -724,6 +719,7 @@
             </g>
           )}
 
+          {/* Horizontales Teil: Längenangabe direkt über der Maßlinie */}
           {item.inChain && !isVerticalSeg && (
             <g>
               <line
@@ -752,15 +748,20 @@
                 markerStart="url(#arrowStart)"
                 markerEnd="url(#arrowEnd)"
               />
-              <DimensionOnLine
+              <text
                 x={center.x}
-                y={center.y + dimOffset}
-                text={`${item.length || 0} mm`}
-                isVerticalLine={false}
-              />
+                y={center.y + dimOffset - 7}
+                fontSize={12}
+                fontWeight="bold"
+                fill="#012F60"
+                textAnchor="middle"
+              >
+                {item.length || 0} mm
+              </text>
             </g>
           )}
 
+          {/* Vertikales Teil: Längenangabe vertikal gedreht direkt links/über der Maßlinie */}
           {item.inChain && isVerticalSeg && (
             <g>
               <line
@@ -789,12 +790,17 @@
                 markerStart="url(#arrowStart)"
                 markerEnd="url(#arrowEnd)"
               />
-              <DimensionOnLine
-                x={center.x + dimOffset}
+              <text
+                x={center.x + dimOffset - 7}
                 y={center.y}
-                text={`${item.length || 0} mm`}
-                isVerticalLine={true}
-              />
+                fontSize={12}
+                fontWeight="bold"
+                fill="#012F60"
+                textAnchor="middle"
+                transform={`rotate(-90, ${center.x + dimOffset - 7}, ${center.y})`}
+              >
+                {item.length || 0} mm
+              </text>
             </g>
           )}
         </g>
