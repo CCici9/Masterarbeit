@@ -99,29 +99,19 @@
       return { l1, l2 };
     }
 
-    // Beschriftung (90°-Bogen + DN/PN) exakt oben links wie in deiner Zeichnung
+    // Beschriftung (90°-Bogen + DN/PN) exakt auf der Außenseite (konvexer Bogenrücken):
+    // up -> right: oben links | right -> up: unten rechts
     function getBendLabelLayout(inDir, outDir) {
-      const key = `${inDir}->${outDir}`;
-      switch (key) {
-        case 'right->up':
-          return { x: -16, y: -116, anchor: 'end' };
-        case 'right->down':
-          return { x: -16, y: 126, anchor: 'end' };
-        case 'left->up':
-          return { x: 16, y: -116, anchor: 'start' };
-        case 'left->down':
-          return { x: 16, y: 126, anchor: 'start' };
-        case 'up->right':
-          return { x: -16, y: -116, anchor: 'end' };
-        case 'up->left':
-          return { x: 16, y: -116, anchor: 'start' };
-        case 'down->right':
-          return { x: -16, y: 126, anchor: 'end' };
-        case 'down->left':
-          return { x: 16, y: 126, anchor: 'start' };
-        default:
-          return { x: -16, y: -116, anchor: 'end' };
-      }
+      const inVec = DIR_VECTORS[inDir];
+      const outVec = DIR_VECTORS[outDir];
+      // Konvexe Ecke liegt in Richtung (+inVec - outVec)
+      const cx = inVec.dx - outVec.dx;
+      const cy = inVec.dy - outVec.dy;
+      return {
+        x: cx * 86,
+        y: cy * 86,
+        anchor: cx < 0 ? 'end' : 'start'
+      };
     }
 
     // ============================================================================
@@ -221,8 +211,8 @@
             const ly = n.pCorner.y + bOff.y;
             minX = Math.min(minX, lx - 140);
             maxX = Math.max(maxX, lx + 140);
-            minY = Math.min(minY, ly - 60);
-            maxY = Math.max(maxY, ly + 60);
+            minY = Math.min(minY, ly - 50);
+            maxY = Math.max(maxY, ly + 50);
           }
         });
       }
@@ -236,197 +226,97 @@
     }
 
     // ============================================================================
-    // Bemaßung am 90°-Bogen exakt nach deiner Zeichnung (db323d32):
-    // Bei right -> up:
-    // - Links (vertikal): von der Außenkante des unteren Flansches bis zur
-    //   oberen Außenkante des Bogens (Höhe der oberen Außenkante des Ausgangsrohrs)
-    // - Oben (horizontal): von der linken Außenkante des Bogens (äußere Scheitellinie)
-    //   bis zur Außenkante des rechten Flansches
+    // Bemaßung am 90°-Bogen exakt nach deiner Skizze (bbf662ed):
+    // - Maß 1 (entlang inDir): auf der konvexen Seite (-outVec),
+    //   von Außenkante Eingangsflansch bis äußere Scheitellinie des Bogens (pCorner + outVec * h1)
+    // - Maß 2 (entlang outDir): auf der konvexen Seite (+inVec),
+    //   von äußerer Scheitellinie des Bogens (pCorner - inVec * h1) bis Außenkante Ausgangsflansch
     // ============================================================================
     function BendDimensionLines({ inDir, outDir, pIn, pCorner, pOut, h1, l1, l2 }) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
       const flangeThick = 7;
       const flangeHalf = h1 + 10;
+      const offsetDist = flangeHalf + 26;
 
-      // Außenkanten der Flansche
+      // Außenkante Eingangsflansch
       const outerFlangeIn = {
         x: pIn.x - inVec.dx * flangeThick,
         y: pIn.y - inVec.dy * flangeThick
       };
+
+      // Außenkante Ausgangsflansch
       const outerFlangeOut = {
         x: pOut.x + outVec.dx * flangeThick,
         y: pOut.y + outVec.dy * flangeThick
       };
 
-      // Äußere Rohrkanten am Bogen (Scheitellinien außen am Bogen)
-      const outerBendSideX = pCorner.x - inVec.dx * h1;
-      const outerBendTopY = pOut.y + outVec.dy * h1;
+      // Äußere Scheitellinie des Bogens für Maß 1 (in Richtung outVec)
+      const apex1 = {
+        x: pCorner.x + outVec.dx * h1,
+        y: pCorner.y + outVec.dy * h1
+      };
 
-      const isInHoriz = inVec.dx !== 0;
+      // Äußere Scheitellinie des Bogens für Maß 2 (in Richtung -inVec)
+      const apex2 = {
+        x: pCorner.x - inVec.dx * h1,
+        y: pCorner.y - inVec.dy * h1
+      };
 
-      let dimVert;
-      let dimHoriz;
+      // --- Maß 1: entlang inDir, verschoben in Richtung -outVec ---
+      const side1 = { x: -outVec.dx, y: -outVec.dy };
+      let dim1;
+      if (inVec.dx !== 0) {
+        // Horizontal (z. B. right->up: unten | right->down: oben)
+        const lineY = pIn.y + side1.y * offsetDist;
+        const extStartY = pIn.y + side1.y * (flangeHalf + 2);
+        const extEndY = pCorner.y + side1.y * (h1 + 2);
+        const xA = outerFlangeIn.x;
+        const xB = apex1.x;
+        const signX = Math.sign(xB - xA) || 1;
+        const midX = (xA + xB) / 2;
+        const textY = side1.y > 0 ? lineY + 16 : lineY - 7;
 
-      if (isInHoriz) {
-        // Vertikales Maß außen an der Seite des Eingangsrohrs (links bei right->up)
-        const vertLineX = pIn.x - inVec.dx * (flangeHalf + 26);
-        const yStart = pIn.y;
-        const yEnd = outerBendTopY;
-        const ySign = Math.sign(yEnd - yStart) || 1;
-        const midY = (yStart + yEnd) / 2;
-        const textX = inVec.dx > 0 ? vertLineX - 8 : vertLineX + 8;
-        const anchor = inVec.dx > 0 ? 'end' : 'start';
-
-        dimVert = (
+        dim1 = (
           <g>
+            <line x1={xA} y1={extStartY} x2={xA} y2={lineY + side1.y * 5} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={xB} y1={extEndY} x2={xB} y2={lineY + side1.y * 5} stroke="#8A8988" strokeWidth={1.3} />
             <line
-              x1={pIn.x - inVec.dx * (flangeHalf + 2)}
-              y1={yStart}
-              x2={vertLineX - inVec.dx * 5}
-              y2={yStart}
-              stroke="#8A8988"
-              strokeWidth={1.3}
-            />
-            <line
-              x1={pCorner.x - inVec.dx * (flangeHalf + 2)}
-              y1={yEnd}
-              x2={vertLineX - inVec.dx * 5}
-              y2={yEnd}
-              stroke="#8A8988"
-              strokeWidth={1.3}
-            />
-            <line
-              x1={vertLineX}
-              y1={yStart + ySign * 3}
-              x2={vertLineX}
-              y2={yEnd - ySign * 3}
+              x1={xA + signX * 3}
+              y1={lineY}
+              x2={xB - signX * 3}
+              y2={lineY}
               stroke="#012F60"
               strokeWidth={1.5}
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <text x={textX} y={midY + 4} fontSize={12} fontWeight="bold" fill="#012F60" textAnchor={anchor}>
+            <text x={midX} y={textY} fontSize={12} fontWeight="bold" fill="#012F60" textAnchor="middle">
               {l1} mm
             </text>
           </g>
         );
-
-        // Horizontales Maß außen auf der Seite des Ausgangsrohrs (oben bei right->up)
-        const horizLineY = pOut.y + outVec.dy * (flangeHalf + 26);
-        const xStart = outerBendSideX;
-        const xEnd = outerFlangeOut.x;
-        const xSign = Math.sign(xEnd - xStart) || 1;
-        const midX = (xStart + xEnd) / 2;
-        const textY = outVec.dy < 0 ? horizLineY - 7 : horizLineY + 16;
-
-        dimHoriz = (
-          <g>
-            <line
-              x1={xStart}
-              y1={pCorner.y + outVec.dy * (flangeHalf + 2)}
-              x2={xStart}
-              y2={horizLineY + outVec.dy * 5}
-              stroke="#8A8988"
-              strokeWidth={1.3}
-            />
-            <line
-              x1={xEnd}
-              y1={pOut.y + outVec.dy * (flangeHalf + 2)}
-              x2={xEnd}
-              y2={horizLineY + outVec.dy * 5}
-              stroke="#8A8988"
-              strokeWidth={1.3}
-            />
-            <line
-              x1={xStart + xSign * 3}
-              y1={horizLineY}
-              x2={xEnd - xSign * 3}
-              y2={horizLineY}
-              stroke="#012F60"
-              strokeWidth={1.5}
-              markerStart="url(#arrowStart)"
-              markerEnd="url(#arrowEnd)"
-            />
-            <text x={midX} y={textY} fontSize={12} fontWeight="bold" fill="#012F60" textAnchor="middle">
-              {l2} mm
-            </text>
-          </g>
-        );
       } else {
-        // Vertikaler Eingang (up/down), horizontaler Ausgang (right/left)
-        const horizLineY = pIn.y - inVec.dy * (flangeHalf + 26);
-        const xStart = pCorner.x - outVec.dx * h1;
-        const xEnd = outerFlangeOut.x;
-        const xSign = Math.sign(xEnd - xStart) || 1;
-        const midX = (xStart + xEnd) / 2;
-        const textY = inVec.dy < 0 ? horizLineY + 16 : horizLineY - 7;
+        // Vertikal (z. B. up->right: links | up->left: rechts)
+        const lineX = pIn.x + side1.x * offsetDist;
+        const extStartX = pIn.x + side1.x * (flangeHalf + 2);
+        const extEndX = pCorner.x + side1.x * (h1 + 2);
+        const yA = outerFlangeIn.y;
+        const yB = apex1.y;
+        const signY = Math.sign(yB - yA) || 1;
+        const midY = (yA + yB) / 2;
+        const textX = side1.x < 0 ? lineX - 8 : lineX + 8;
+        const anchor = side1.x < 0 ? 'end' : 'start';
 
-        dimHoriz = (
+        dim1 = (
           <g>
+            <line x1={extStartX} y1={yA} x2={lineX + side1.x * 5} y2={yA} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={extEndX} y1={yB} x2={lineX + side1.x * 5} y2={yB} stroke="#8A8988" strokeWidth={1.3} />
             <line
-              x1={xStart}
-              y1={pIn.y - inVec.dy * (flangeHalf + 2)}
-              x2={xStart}
-              y2={horizLineY - inVec.dy * 5}
-              stroke="#8A8988"
-              strokeWidth={1.3}
-            />
-            <line
-              x1={xEnd}
-              y1={pCorner.y - inVec.dy * (flangeHalf + 2)}
-              x2={xEnd}
-              y2={horizLineY - inVec.dy * 5}
-              stroke="#8A8988"
-              strokeWidth={1.3}
-            />
-            <line
-              x1={xStart + xSign * 3}
-              y1={horizLineY}
-              x2={xEnd - xSign * 3}
-              y2={horizLineY}
-              stroke="#012F60"
-              strokeWidth={1.5}
-              markerStart="url(#arrowStart)"
-              markerEnd="url(#arrowEnd)"
-            />
-            <text x={midX} y={textY} fontSize={12} fontWeight="bold" fill="#012F60" textAnchor="middle">
-              {l2} mm
-            </text>
-          </g>
-        );
-
-        const vertLineX = pOut.x + outVec.dx * (flangeHalf + 26);
-        const yStart = outerFlangeIn.y;
-        const yEnd = pCorner.y + inVec.dy * h1;
-        const ySign = Math.sign(yEnd - yStart) || 1;
-        const midY = (yStart + yEnd) / 2;
-        const textX = outVec.dx > 0 ? vertLineX + 8 : vertLineX - 8;
-        const anchor = outVec.dx > 0 ? 'start' : 'end';
-
-        dimVert = (
-          <g>
-            <line
-              x1={pCorner.x + outVec.dx * (flangeHalf + 2)}
-              y1={yStart}
-              x2={vertLineX + outVec.dx * 5}
-              y2={yStart}
-              stroke="#8A8988"
-              strokeWidth={1.3}
-            />
-            <line
-              x1={pOut.x + outVec.dx * (flangeHalf + 2)}
-              y1={yEnd}
-              x2={vertLineX + outVec.dx * 5}
-              y2={yEnd}
-              stroke="#8A8988"
-              strokeWidth={1.3}
-            />
-            <line
-              x1={vertLineX}
-              y1={yStart + ySign * 3}
-              x2={vertLineX}
-              y2={yEnd - ySign * 3}
+              x1={lineX}
+              y1={yA + signY * 3}
+              x2={lineX}
+              y2={yB - signY * 3}
               stroke="#012F60"
               strokeWidth={1.5}
               markerStart="url(#arrowStart)"
@@ -439,10 +329,76 @@
         );
       }
 
+      // --- Maß 2: entlang outDir, verschoben in Richtung +inVec ---
+      const side2 = { x: inVec.dx, y: inVec.dy };
+      let dim2;
+      if (outVec.dx !== 0) {
+        // Horizontal (z. B. up->right: oben | down->right: unten)
+        const lineY = pOut.y + side2.y * offsetDist;
+        const extStartY = pCorner.y + side2.y * (h1 + 2);
+        const extEndY = pOut.y + side2.y * (flangeHalf + 2);
+        const xA = apex2.x;
+        const xB = outerFlangeOut.x;
+        const signX = Math.sign(xB - xA) || 1;
+        const midX = (xA + xB) / 2;
+        const textY = side2.y < 0 ? lineY - 7 : lineY + 16;
+
+        dim2 = (
+          <g>
+            <line x1={xA} y1={extStartY} x2={xA} y2={lineY + side2.y * 5} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={xB} y1={extEndY} x2={xB} y2={lineY + side2.y * 5} stroke="#8A8988" strokeWidth={1.3} />
+            <line
+              x1={xA + signX * 3}
+              y1={lineY}
+              x2={xB - signX * 3}
+              y2={lineY}
+              stroke="#012F60"
+              strokeWidth={1.5}
+              markerStart="url(#arrowStart)"
+              markerEnd="url(#arrowEnd)"
+            />
+            <text x={midX} y={textY} fontSize={12} fontWeight="bold" fill="#012F60" textAnchor="middle">
+              {l2} mm
+            </text>
+          </g>
+        );
+      } else {
+        // Vertikal (z. B. right->up: rechts | left->up: links)
+        const lineX = pOut.x + side2.x * offsetDist;
+        const extStartX = pCorner.x + side2.x * (h1 + 2);
+        const extEndX = pOut.x + side2.x * (flangeHalf + 2);
+        const yA = apex2.y;
+        const yB = outerFlangeOut.y;
+        const signY = Math.sign(yB - yA) || 1;
+        const midY = (yA + yB) / 2;
+        const textX = side2.x > 0 ? lineX + 8 : lineX - 8;
+        const anchor = side2.x > 0 ? 'start' : 'end';
+
+        dim2 = (
+          <g>
+            <line x1={extStartX} y1={yA} x2={lineX + side2.x * 5} y2={yA} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={extEndX} y1={yB} x2={lineX + side2.x * 5} y2={yB} stroke="#8A8988" strokeWidth={1.3} />
+            <line
+              x1={lineX}
+              y1={yA + signY * 3}
+              x2={lineX}
+              y2={yB - signY * 3}
+              stroke="#012F60"
+              strokeWidth={1.5}
+              markerStart="url(#arrowStart)"
+              markerEnd="url(#arrowEnd)"
+            />
+            <text x={textX} y={midY + 4} fontSize={12} fontWeight="bold" fill="#012F60" textAnchor={anchor}>
+              {l2} mm
+            </text>
+          </g>
+        );
+      }
+
       return (
         <g>
-          {dimVert}
-          {dimHoriz}
+          {dim1}
+          {dim2}
         </g>
       );
     }
