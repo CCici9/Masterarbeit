@@ -99,31 +99,36 @@
       return { l1, l2 };
     }
 
-    // Beschriftung (90°-Bogen + DN/PN) relativ zu pCorner exakt in den markierten Bereichen
-    function getBendLabelLayout(inDir, outDir) {
-      const key = `${inDir}->${outDir}`;
-      const layouts = {
-        'down->right': { x: -102, y: -56, anchor: 'end' },
-        'right->up': { x: 102, y: 56, anchor: 'start' },
-        'right->down': { x: -102, y: -56, anchor: 'end' },
-        'left->up': { x: -102, y: 56, anchor: 'end' },
-        'left->down': { x: 102, y: -56, anchor: 'start' },
-        'up->right': { x: -102, y: 56, anchor: 'end' },
-        'up->left': { x: 102, y: 56, anchor: 'start' },
-        'down->left': { x: 102, y: -56, anchor: 'start' }
-      };
-
-      if (layouts[key]) return layouts[key];
-
+    // Beschriftung (90°-Bogen + DN/PN) relativ zu pCorner mit ca. 1 cm Abstand
+    // von der vertikalen und horizontalen Bemaßungslinie in allen Richtungen
+    function getBendLabelLayout(inDir, outDir, h1 = 20.5) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
-      const diagX = outVec.dx - inVec.dx;
-      const diagY = outVec.dy - inVec.dy;
-      const len = Math.hypot(diagX, diagY) || 1;
+      const offsetDist = h1 + 36;
+      const padX = 12;
+      const padY = 14;
+
+      const side1 = { x: -outVec.dx, y: -outVec.dy };
+      const side2 = { x: inVec.dx, y: inVec.dy };
+
+      let xLine = 0;
+      let yLine = 0;
+
+      if (inVec.dx !== 0) {
+        yLine = side1.y * offsetDist;
+        xLine = side2.x * offsetDist;
+      } else {
+        xLine = side1.x * offsetDist;
+        yLine = side2.y * offsetDist;
+      }
+
+      const outSignX = outVec.dx !== 0 ? outVec.dx : (xLine >= 0 ? 1 : -1);
+      const outSignY = outVec.dy !== 0 ? outVec.dy : (yLine >= 0 ? 1 : -1);
+
       return {
-        x: (diagX / len) * 110,
-        y: (diagY / len) * 60,
-        anchor: diagX < 0 ? 'end' : 'start'
+        x: xLine + outSignX * padX,
+        y: yLine + outSignY * padY,
+        anchor: outSignX < 0 ? 'end' : 'start'
       };
     }
 
@@ -255,7 +260,7 @@
           });
 
           if (n.isBend) {
-            const bOff = getBendLabelLayout(n.inDir, n.outDir);
+            const bOff = getBendLabelLayout(n.inDir, n.outDir, getPipeHalfHeight(n.item.dnIn));
             const lx = n.pCorner.x + bOff.x;
             const ly = n.pCorner.y + bOff.y;
             minX = Math.min(minX, lx - 160);
@@ -281,7 +286,7 @@
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
       const flangeHalf = h1 + 10;
-      const offsetDist = flangeHalf + 26;
+      const offsetDist = h1 + 36;
 
       const flangeInOuter = {
         x: pIn.x - inVec.dy * flangeHalf,
@@ -448,7 +453,7 @@
           y: pCorner.y - (nIn.y * sign + nOut.y * sign) * h1 * 0.55
         };
 
-        const labelLayout = getBendLabelLayout(inDir, outDir);
+        const labelLayout = getBendLabelLayout(inDir, outDir, h1);
         const { l1, l2 } = getBendLengths(item);
 
         return (
