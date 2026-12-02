@@ -112,18 +112,20 @@
       };
     }
 
-    // Vertikale Bemaßungszahl direkt auf dem Maßstrich platziert
-    function VerticalDimLabel({ x, y, text }) {
+    // Maßtext direkt auf der Linie:
+    // - isVerticalLine = true  -> Text vertikal gedreht (-90°) auf der Linie
+    // - isVerticalLine = false -> Text horizontal auf der Linie
+    function DimensionOnLine({ x, y, text, isVerticalLine }) {
       return (
-        <g transform={`translate(${x}, ${y}) rotate(-90)`}>
+        <g transform={isVerticalLine ? `translate(${x}, ${y}) rotate(-90)` : `translate(${x}, ${y})`}>
           <rect
-            x={-26}
+            x={-27}
             y={-8}
-            width={52}
+            width={54}
             height={15}
             rx={3}
             fill="#FFFFFF"
-            opacity="0.92"
+            opacity="0.95"
           />
           <text
             x={0}
@@ -252,8 +254,9 @@
 
     // ============================================================================
     // Bemaßung am 90°-Bogen:
-    // - Maßhilfslinien setzen direkt ohne Abstand an der äußersten Flanschkante an
-    // - Maßzahlen stehen vertikal direkt auf der Maßlinie
+    // - Hilfslinien setzen exakt ohne Lücke an den äußersten Flanschkanten an
+    // - Horizontale Maßlinien -> horizontale Zahl auf der Linie
+    // - Vertikale Maßlinien   -> vertikale Zahl (-90°) auf der Linie
     // ============================================================================
     function BendDimensionLines({ inDir, outDir, pIn, pCorner, pOut, h1, l1, l2 }) {
       const inVec = DIR_VECTORS[inDir];
@@ -262,7 +265,7 @@
       const flangeHalf = h1 + 10;
       const offsetDist = flangeHalf + 26;
 
-      // Äußerste Flanschspitze (Ende der jeweiligen Flanschverbindung)
+      // Äußerste Flanschkanten (exaktes Ende der jeweiligen Flanschverbindung)
       const outerFlangeInEdge = {
         x: pIn.x - inVec.dx * flangeThick - inVec.dy * flangeHalf,
         y: pIn.y - inVec.dy * flangeThick + inVec.dx * flangeHalf
@@ -272,7 +275,6 @@
         y: pOut.y + outVec.dy * flangeThick - outVec.dx * flangeHalf
       };
 
-      // Äußere Scheitellinien des Bogens
       const apex1 = {
         x: pCorner.x + outVec.dx * h1,
         y: pCorner.y + outVec.dy * h1
@@ -286,6 +288,7 @@
       const side1 = { x: -outVec.dx, y: -outVec.dy };
       let dim1;
       if (inVec.dx !== 0) {
+        // Horizontale Maßlinie -> horizontaler Text auf der Linie
         const lineY = pIn.y + side1.y * offsetDist;
         const xA = outerFlangeInEdge.x;
         const xB = apex1.x;
@@ -306,10 +309,11 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <VerticalDimLabel x={midX} y={lineY} text={`${l1} mm`} />
+            <DimensionOnLine x={midX} y={lineY} text={`${l1} mm`} isVerticalLine={false} />
           </g>
         );
       } else {
+        // Vertikale Maßlinie -> vertikaler Text (-90°) auf der Linie
         const lineX = pIn.x + side1.x * offsetDist;
         const yA = outerFlangeInEdge.y;
         const yB = apex1.y;
@@ -330,7 +334,7 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <VerticalDimLabel x={lineX} y={midY} text={`${l1} mm`} />
+            <DimensionOnLine x={lineX} y={midY} text={`${l1} mm`} isVerticalLine={true} />
           </g>
         );
       }
@@ -339,6 +343,7 @@
       const side2 = { x: inVec.dx, y: inVec.dy };
       let dim2;
       if (outVec.dx !== 0) {
+        // Horizontale Maßlinie -> horizontaler Text auf der Linie
         const lineY = pOut.y + side2.y * offsetDist;
         const xA = apex2.x;
         const xB = outerFlangeOutEdge.x;
@@ -359,10 +364,11 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <VerticalDimLabel x={midX} y={lineY} text={`${l2} mm`} />
+            <DimensionOnLine x={midX} y={lineY} text={`${l2} mm`} isVerticalLine={false} />
           </g>
         );
       } else {
+        // Vertikale Maßlinie -> vertikaler Text (-90°) auf der Linie
         const lineX = pOut.x + side2.x * offsetDist;
         const yA = apex2.y;
         const yB = outerFlangeOutEdge.y;
@@ -383,7 +389,7 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <VerticalDimLabel x={lineX} y={midY} text={`${l2} mm`} />
+            <DimensionOnLine x={lineX} y={midY} text={`${l2} mm`} isVerticalLine={true} />
           </g>
         );
       }
@@ -722,6 +728,7 @@
             </g>
           )}
 
+          {/* Horizontales Teil: horizontale Maßlinie mit horizontaler Zahl auf der Linie */}
           {item.inChain && !isVerticalSeg && (
             <g>
               <line
@@ -750,14 +757,16 @@
                 markerStart="url(#arrowStart)"
                 markerEnd="url(#arrowEnd)"
               />
-              <VerticalDimLabel
+              <DimensionOnLine
                 x={center.x}
                 y={center.y + dimOffset}
                 text={`${item.length || 0} mm`}
+                isVerticalLine={false}
               />
             </g>
           )}
 
+          {/* Vertikales Teil: vertikale Maßlinie mit vertikaler Zahl (-90°) auf der Linie */}
           {item.inChain && isVerticalSeg && (
             <g>
               <line
@@ -786,10 +795,11 @@
                 markerStart="url(#arrowStart)"
                 markerEnd="url(#arrowEnd)"
               />
-              <VerticalDimLabel
+              <DimensionOnLine
                 x={center.x + dimOffset}
                 y={center.y}
                 text={`${item.length || 0} mm`}
+                isVerticalLine={true}
               />
             </g>
           )}
