@@ -99,8 +99,8 @@
       return { l1, l2 };
     }
 
-    // Ausgangspunkt ist der Schnittpunkt der beiden rosa Bemaßungslinien (xLine, yLine).
-    // Von dort wird die Beschriftung für jeden Bogen mit gleichem Abstand nach außen gesetzt.
+    // Ausgangspunkt ist der Schnittpunkt der beiden Bemaßungslinien (xLine, yLine).
+    // Dicht an die Bemaßungslinien gesetzt (analog zu den markierten Positionen).
     function getBendLabelLayout(inDir, outDir, h1 = 20.5) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
@@ -123,8 +123,8 @@
       const dirX = xLine >= 0 ? 1 : -1;
       const dirY = yLine >= 0 ? 1 : -1;
 
-      const distX = 14;
-      const distY = dirY > 0 ? 22 : 12;
+      const distX = 8;
+      const distY = dirY > 0 ? 14 : 6;
 
       return {
         x: xLine + dirX * distX,
