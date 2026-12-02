@@ -99,18 +99,18 @@
       return { l1, l2 };
     }
 
-    // Beschriftung (90°-Bogen + DN/PN) relativ zu pCorner exakt in den markierten lila Kästen
+    // Beschriftung (90°-Bogen + DN/PN) relativ zu pCorner exakt in den vier lila Kästchen
     function getBendLabelLayout(inDir, outDir) {
       const key = `${inDir}->${outDir}`;
       const layouts = {
-        'down->right': { x: -54, y: -62, anchor: 'end' },
-        'up->right': { x: 54, y: -62, anchor: 'start' },
-        'right->up': { x: -54, y: 66, anchor: 'end' },
-        'down->left': { x: 54, y: 66, anchor: 'start' },
-        'left->up': { x: 54, y: 66, anchor: 'start' },
-        'up->left': { x: -54, y: -62, anchor: 'end' },
-        'right->down': { x: 54, y: -62, anchor: 'start' },
-        'left->down': { x: -54, y: 66, anchor: 'end' }
+        'right->up': { x: -115, y: -56, anchor: 'end' },
+        'up->right': { x: 115, y: -56, anchor: 'start' },
+        'down->right': { x: -44, y: 125, anchor: 'end' },
+        'down->left': { x: 44, y: 125, anchor: 'start' },
+        'left->up': { x: 115, y: -56, anchor: 'start' },
+        'up->left': { x: -115, y: -56, anchor: 'end' },
+        'right->down': { x: 115, y: -56, anchor: 'start' },
+        'left->down': { x: -115, y: -56, anchor: 'end' }
       };
 
       if (layouts[key]) return layouts[key];
@@ -121,8 +121,8 @@
       const diagY = outVec.dy - inVec.dy;
       const len = Math.hypot(diagX, diagY) || 1;
       return {
-        x: (diagX / len) * 62,
-        y: (diagY / len) * 62,
+        x: (diagX / len) * 95,
+        y: (diagY / len) * 95,
         anchor: diagX < 0 ? 'end' : 'start'
       };
     }
@@ -260,8 +260,8 @@
             const ly = n.pCorner.y + bOff.y;
             minX = Math.min(minX, lx - 160);
             maxX = Math.max(maxX, lx + 160);
-            minY = Math.min(minY, ly - 50);
-            maxY = Math.max(maxY, ly + 50);
+            minY = Math.min(minY, ly - 55);
+            maxY = Math.max(maxY, ly + 55);
           }
         });
       }
