@@ -99,14 +99,12 @@
       return { l1, l2 };
     }
 
-    // Beschriftung (90°-Bogen + DN/PN) relativ zu pCorner mit ca. 1 cm Abstand
-    // von der vertikalen und horizontalen Bemaßungslinie in allen Richtungen
+    // Ausgangspunkt ist der Schnittpunkt der beiden rosa Bemaßungslinien (xLine, yLine).
+    // Von dort wird die Beschriftung für jeden Bogen mit gleichem Abstand nach außen gesetzt.
     function getBendLabelLayout(inDir, outDir, h1 = 20.5) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
       const offsetDist = h1 + 36;
-      const padX = 12;
-      const padY = 14;
 
       const side1 = { x: -outVec.dx, y: -outVec.dy };
       const side2 = { x: inVec.dx, y: inVec.dy };
@@ -122,13 +120,16 @@
         yLine = side2.y * offsetDist;
       }
 
-      const outSignX = outVec.dx !== 0 ? outVec.dx : (xLine >= 0 ? 1 : -1);
-      const outSignY = outVec.dy !== 0 ? outVec.dy : (yLine >= 0 ? 1 : -1);
+      const dirX = xLine >= 0 ? 1 : -1;
+      const dirY = yLine >= 0 ? 1 : -1;
+
+      const distX = 14;
+      const distY = dirY > 0 ? 22 : 12;
 
       return {
-        x: xLine + outSignX * padX,
-        y: yLine + outSignY * padY,
-        anchor: outSignX < 0 ? 'end' : 'start'
+        x: xLine + dirX * distX,
+        y: yLine + dirY * distY,
+        anchor: dirX < 0 ? 'end' : 'start'
       };
     }
 
