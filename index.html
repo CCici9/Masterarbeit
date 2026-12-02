@@ -99,17 +99,44 @@
       return { l1, l2 };
     }
 
-    // Beschriftung (90°-Bogen + DN/PN) auf der konvexen Außenseite des Bogens
+    // Beschriftung (90°-Bogen + DN/PN) dichter am jeweiligen Bogenbauteil
     function getBendLabelLayout(inDir, outDir) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
       const cx = inVec.dx - outVec.dx;
       const cy = inVec.dy - outVec.dy;
       return {
-        x: cx * 86,
-        y: cy * 86,
+        x: cx * 56,
+        y: cy * 56,
         anchor: cx < 0 ? 'end' : 'start'
       };
+    }
+
+    // Vertikale Bemaßungszahl direkt auf dem Maßstrich platziert
+    function VerticalDimLabel({ x, y, text }) {
+      return (
+        <g transform={`translate(${x}, ${y}) rotate(-90)`}>
+          <rect
+            x={-26}
+            y={-8}
+            width={52}
+            height={15}
+            rx={3}
+            fill="#FFFFFF"
+            opacity="0.92"
+          />
+          <text
+            x={0}
+            y={4}
+            fontSize={11.5}
+            fontWeight="bold"
+            fill="#012F60"
+            textAnchor="middle"
+          >
+            {text}
+          </text>
+        </g>
+      );
     }
 
     // ============================================================================
@@ -225,8 +252,8 @@
 
     // ============================================================================
     // Bemaßung am 90°-Bogen:
-    // Hilfs- und Maßlinien sitzen direkt an der äußeren Flanschspitze (flangeHalf)
-    // und an der äußeren Scheitellinie des Bogens.
+    // - Maßhilfslinien setzen direkt ohne Abstand an der äußersten Flanschkante an
+    // - Maßzahlen stehen vertikal direkt auf der Maßlinie
     // ============================================================================
     function BendDimensionLines({ inDir, outDir, pIn, pCorner, pOut, h1, l1, l2 }) {
       const inVec = DIR_VECTORS[inDir];
@@ -235,7 +262,7 @@
       const flangeHalf = h1 + 10;
       const offsetDist = flangeHalf + 26;
 
-      // Äußerste Flanschpunkte (Ende der Flanschverbindung quer zur Rohrrichtung)
+      // Äußerste Flanschspitze (Ende der jeweiligen Flanschverbindung)
       const outerFlangeInEdge = {
         x: pIn.x - inVec.dx * flangeThick - inVec.dy * flangeHalf,
         y: pIn.y - inVec.dy * flangeThick + inVec.dx * flangeHalf
@@ -255,130 +282,108 @@
         y: pCorner.y - inVec.dy * h1
       };
 
-      // --- Maß 1: entlang inDir, auf der konvexen Seite (-outVec) ---
+      // --- Maß 1: entlang inDir ---
       const side1 = { x: -outVec.dx, y: -outVec.dy };
       let dim1;
       if (inVec.dx !== 0) {
         const lineY = pIn.y + side1.y * offsetDist;
-        const extStartY = outerFlangeInEdge.y;
-        const extEndY = pCorner.y + side1.y * (h1 + 2);
         const xA = outerFlangeInEdge.x;
         const xB = apex1.x;
         const signX = Math.sign(xB - xA) || 1;
         const midX = (xA + xB) / 2;
-        const textY = side1.y > 0 ? lineY + 16 : lineY - 7;
 
         dim1 = (
           <g>
-            <line x1={xA} y1={extStartY} x2={xA} y2={lineY + side1.y * 5} stroke="#8A8988" strokeWidth={1.3} />
-            <line x1={xB} y1={extEndY} x2={xB} y2={lineY + side1.y * 5} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={xA} y1={outerFlangeInEdge.y} x2={xA} y2={lineY} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={xB} y1={pCorner.y + side1.y * h1} x2={xB} y2={lineY} stroke="#8A8988" strokeWidth={1.3} />
             <line
-              x1={xA + signX * 3}
+              x1={xA + signX * 2}
               y1={lineY}
-              x2={xB - signX * 3}
+              x2={xB - signX * 2}
               y2={lineY}
               stroke="#012F60"
               strokeWidth={1.5}
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <text x={midX} y={textY} fontSize={12} fontWeight="bold" fill="#012F60" textAnchor="middle">
-              {l1} mm
-            </text>
+            <VerticalDimLabel x={midX} y={lineY} text={`${l1} mm`} />
           </g>
         );
       } else {
         const lineX = pIn.x + side1.x * offsetDist;
-        const extStartX = outerFlangeInEdge.x;
-        const extEndX = pCorner.x + side1.x * (h1 + 2);
         const yA = outerFlangeInEdge.y;
         const yB = apex1.y;
         const signY = Math.sign(yB - yA) || 1;
         const midY = (yA + yB) / 2;
-        const textX = side1.x < 0 ? lineX - 8 : lineX + 8;
-        const anchor = side1.x < 0 ? 'end' : 'start';
 
         dim1 = (
           <g>
-            <line x1={extStartX} y1={yA} x2={lineX + side1.x * 5} y2={yA} stroke="#8A8988" strokeWidth={1.3} />
-            <line x1={extEndX} y1={yB} x2={lineX + side1.x * 5} y2={yB} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={outerFlangeInEdge.x} y1={yA} x2={lineX} y2={yA} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={pCorner.x + side1.x * h1} y1={yB} x2={lineX} y2={yB} stroke="#8A8988" strokeWidth={1.3} />
             <line
               x1={lineX}
-              y1={yA + signY * 3}
+              y1={yA + signY * 2}
               x2={lineX}
-              y2={yB - signY * 3}
+              y2={yB - signY * 2}
               stroke="#012F60"
               strokeWidth={1.5}
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <text x={textX} y={midY + 4} fontSize={12} fontWeight="bold" fill="#012F60" textAnchor={anchor}>
-              {l1} mm
-            </text>
+            <VerticalDimLabel x={lineX} y={midY} text={`${l1} mm`} />
           </g>
         );
       }
 
-      // --- Maß 2: entlang outDir, auf der konvexen Seite (+inVec) ---
+      // --- Maß 2: entlang outDir ---
       const side2 = { x: inVec.dx, y: inVec.dy };
       let dim2;
       if (outVec.dx !== 0) {
         const lineY = pOut.y + side2.y * offsetDist;
-        const extStartY = pCorner.y + side2.y * (h1 + 2);
-        const extEndY = outerFlangeOutEdge.y;
         const xA = apex2.x;
         const xB = outerFlangeOutEdge.x;
         const signX = Math.sign(xB - xA) || 1;
         const midX = (xA + xB) / 2;
-        const textY = side2.y < 0 ? lineY - 7 : lineY + 16;
 
         dim2 = (
           <g>
-            <line x1={xA} y1={extStartY} x2={xA} y2={lineY + side2.y * 5} stroke="#8A8988" strokeWidth={1.3} />
-            <line x1={xB} y1={extEndY} x2={xB} y2={lineY + side2.y * 5} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={xA} y1={pCorner.y + side2.y * h1} x2={xA} y2={lineY} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={xB} y1={outerFlangeOutEdge.y} x2={xB} y2={lineY} stroke="#8A8988" strokeWidth={1.3} />
             <line
-              x1={xA + signX * 3}
+              x1={xA + signX * 2}
               y1={lineY}
-              x2={xB - signX * 3}
+              x2={xB - signX * 2}
               y2={lineY}
               stroke="#012F60"
               strokeWidth={1.5}
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <text x={midX} y={textY} fontSize={12} fontWeight="bold" fill="#012F60" textAnchor="middle">
-              {l2} mm
-            </text>
+            <VerticalDimLabel x={midX} y={lineY} text={`${l2} mm`} />
           </g>
         );
       } else {
         const lineX = pOut.x + side2.x * offsetDist;
-        const extStartX = pCorner.x + side2.x * (h1 + 2);
-        const extEndX = outerFlangeOutEdge.x;
         const yA = apex2.y;
         const yB = outerFlangeOutEdge.y;
         const signY = Math.sign(yB - yA) || 1;
         const midY = (yA + yB) / 2;
-        const textX = side2.x > 0 ? lineX + 8 : lineX - 8;
-        const anchor = side2.x > 0 ? 'start' : 'end';
 
         dim2 = (
           <g>
-            <line x1={extStartX} y1={yA} x2={lineX + side2.x * 5} y2={yA} stroke="#8A8988" strokeWidth={1.3} />
-            <line x1={extEndX} y1={yB} x2={lineX + side2.x * 5} y2={yB} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={pCorner.x + side2.x * h1} y1={yA} x2={lineX} y2={yA} stroke="#8A8988" strokeWidth={1.3} />
+            <line x1={outerFlangeOutEdge.x} y1={yB} x2={lineX} y2={yB} stroke="#8A8988" strokeWidth={1.3} />
             <line
               x1={lineX}
-              y1={yA + signY * 3}
+              y1={yA + signY * 2}
               x2={lineX}
-              y2={yB - signY * 3}
+              y2={yB - signY * 2}
               stroke="#012F60"
               strokeWidth={1.5}
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <text x={textX} y={midY + 4} fontSize={12} fontWeight="bold" fill="#012F60" textAnchor={anchor}>
-              {l2} mm
-            </text>
+            <VerticalDimLabel x={lineX} y={midY} text={`${l2} mm`} />
           </g>
         );
       }
@@ -721,81 +726,71 @@
             <g>
               <line
                 x1={outerStartX}
-                y1={center.y + 38}
+                y1={center.y + h1 + 10}
                 x2={outerStartX}
-                y2={center.y + dimOffset + 6}
+                y2={center.y + dimOffset}
                 stroke="#8A8988"
-                strokeWidth={1.4}
+                strokeWidth={1.3}
               />
               <line
                 x1={outerEndX}
-                y1={center.y + 38}
+                y1={center.y + h2 + 10}
                 x2={outerEndX}
-                y2={center.y + dimOffset + 6}
+                y2={center.y + dimOffset}
                 stroke="#8A8988"
-                strokeWidth={1.4}
+                strokeWidth={1.3}
               />
               <line
-                x1={outerStartX + 3}
+                x1={outerStartX + 2}
                 y1={center.y + dimOffset}
-                x2={outerEndX - 3}
+                x2={outerEndX - 2}
                 y2={center.y + dimOffset}
                 stroke="#012F60"
-                strokeWidth={1.6}
+                strokeWidth={1.5}
                 markerStart="url(#arrowStart)"
                 markerEnd="url(#arrowEnd)"
               />
-              <text
+              <VerticalDimLabel
                 x={center.x}
-                y={center.y + dimOffset - 8}
-                fontSize={13.5}
-                fontWeight="bold"
-                fill="#012F60"
-                textAnchor="middle"
-              >
-                {item.length || 0} mm
-              </text>
+                y={center.y + dimOffset}
+                text={`${item.length || 0} mm`}
+              />
             </g>
           )}
 
           {item.inChain && isVerticalSeg && (
             <g>
               <line
-                x1={center.x + 38}
+                x1={center.x + h1 + 10}
                 y1={outerStartY}
-                x2={center.x + dimOffset + 6}
+                x2={center.x + dimOffset}
                 y2={outerStartY}
                 stroke="#8A8988"
-                strokeWidth={1.4}
+                strokeWidth={1.3}
               />
               <line
-                x1={center.x + 38}
+                x1={center.x + h2 + 10}
                 y1={outerEndY}
-                x2={center.x + dimOffset + 6}
+                x2={center.x + dimOffset}
                 y2={outerEndY}
                 stroke="#8A8988"
-                strokeWidth={1.4}
+                strokeWidth={1.3}
               />
               <line
                 x1={center.x + dimOffset}
-                y1={outerStartY + 3}
+                y1={outerStartY + 2}
                 x2={center.x + dimOffset}
-                y2={outerEndY - 3}
+                y2={outerEndY - 2}
                 stroke="#012F60"
-                strokeWidth={1.6}
+                strokeWidth={1.5}
                 markerStart="url(#arrowStart)"
                 markerEnd="url(#arrowEnd)"
               />
-              <text
-                x={center.x + dimOffset + 9}
-                y={center.y + 5}
-                fontSize={13.5}
-                fontWeight="bold"
-                fill="#012F60"
-                textAnchor="start"
-              >
-                {item.length || 0} mm
-              </text>
+              <VerticalDimLabel
+                x={center.x + dimOffset}
+                y={center.y}
+                text={`${item.length || 0} mm`}
+              />
             </g>
           )}
         </g>
