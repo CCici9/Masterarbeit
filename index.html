@@ -100,7 +100,7 @@
     }
 
     // Ausgangspunkt ist der Schnittpunkt der beiden Bemaßungslinien (xLine, yLine).
-    // Abstand gegenüber der vorherigen Variante noch einmal um 20 % reduziert.
+    // Direkt auf den Schnittpunkt gesetzt, damit der Text an den markierten Kreuzen sitzt.
     function getBendLabelLayout(inDir, outDir, h1 = 20.5) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
@@ -123,12 +123,11 @@
       const dirX = xLine >= 0 ? 1 : -1;
       const dirY = yLine >= 0 ? 1 : -1;
 
-      const distX = 8 * 0.9 * 0.8;
-      const distY = (dirY > 0 ? 14 : 6) * 0.9 * 0.8;
+      const yOffset = dirY > 0 ? 12 : -4;
 
       return {
-        x: xLine + dirX * distX,
-        y: yLine + dirY * distY,
+        x: xLine,
+        y: yLine + yOffset,
         anchor: dirX < 0 ? 'end' : 'start'
       };
     }
