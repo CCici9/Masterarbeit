@@ -99,21 +99,23 @@
       return { l1, l2 };
     }
 
-    // Beschriftung (90°-Bogen + DN/PN) dichter am jeweiligen Bogenbauteil
+    // Allgemeine, einheitliche Positionierung der Beschriftung (90°-Bogen + DN/PN)
     function getBendLabelLayout(inDir, outDir) {
       const inVec = DIR_VECTORS[inDir];
       const outVec = DIR_VECTORS[outDir];
       const cx = inVec.dx - outVec.dx;
       const cy = inVec.dy - outVec.dy;
       return {
-        x: cx * 56,
-        y: cy * 56,
+        x: cx * 34,
+        y: cy * 34,
         anchor: cx < 0 ? 'end' : 'start'
       };
     }
 
-    // Maßtext über / außerhalb der Linie (für 90°-Bogen)
-    function DimensionAboveLine({ x, y, text, isVerticalLine }) {
+    // Maßtext exakt analog zu den geraden Bauteilen:
+    // - horizontal: y - 7
+    // - vertikal:   x - 7 mit rotate(-90, x - 7, y)
+    function renderDimensionText(x, y, text, isVerticalLine) {
       if (isVerticalLine) {
         const tx = x - 7;
         const ty = y;
@@ -307,7 +309,7 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <DimensionAboveLine x={midX} y={lineY} text={`${l1} mm`} isVerticalLine={false} />
+            {renderDimensionText(midX, lineY, `${l1} mm`, false)}
           </g>
         );
       } else {
@@ -331,7 +333,7 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <DimensionAboveLine x={lineX} y={midY} text={`${l1} mm`} isVerticalLine={true} />
+            {renderDimensionText(lineX, midY, `${l1} mm`, true)}
           </g>
         );
       }
@@ -359,7 +361,7 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <DimensionAboveLine x={midX} y={lineY} text={`${l2} mm`} isVerticalLine={false} />
+            {renderDimensionText(midX, lineY, `${l2} mm`, false)}
           </g>
         );
       } else {
@@ -383,7 +385,7 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <DimensionAboveLine x={lineX} y={midY} text={`${l2} mm`} isVerticalLine={true} />
+            {renderDimensionText(lineX, midY, `${l2} mm`, true)}
           </g>
         );
       }
@@ -750,16 +752,7 @@
                 markerStart="url(#arrowStart)"
                 markerEnd="url(#arrowEnd)"
               />
-              <text
-                x={center.x}
-                y={center.y + dimOffset - 7}
-                fontSize={12}
-                fontWeight="bold"
-                fill="#012F60"
-                textAnchor="middle"
-              >
-                {item.length || 0} mm
-              </text>
+              {renderDimensionText(center.x, center.y + dimOffset, `${item.length || 0} mm`, false)}
             </g>
           )}
 
@@ -791,17 +784,7 @@
                 markerStart="url(#arrowStart)"
                 markerEnd="url(#arrowEnd)"
               />
-              <text
-                x={center.x + dimOffset - 7}
-                y={center.y}
-                fontSize={12}
-                fontWeight="bold"
-                fill="#012F60"
-                textAnchor="middle"
-                transform={`rotate(-90, ${center.x + dimOffset - 7}, ${center.y})`}
-              >
-                {item.length || 0} mm
-              </text>
+              {renderDimensionText(center.x + dimOffset, center.y, `${item.length || 0} mm`, true)}
             </g>
           )}
         </g>
