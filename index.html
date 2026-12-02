@@ -112,34 +112,37 @@
       };
     }
 
-    // Maßtext direkt auf der Linie (für 90°-Bogen)
-    function DimensionOnLine({ x, y, text, isVerticalLine }) {
-      return (
-        <g transform={isVerticalLine ? `translate(${x}, ${y}) rotate(-90)` : `translate(${x}, ${y})`}>
+    // Maßtext über / außerhalb der Linie (für 90°-Bogen)
+    function DimensionAboveLine({ x, y, text, isVerticalLine }) {
+      if (isVerticalLine) {
+        const tx = x - 7;
+        const ty = y;
+        return (
           <text
-            x={0}
-            y={4}
-            fontSize={11.5}
-            fontWeight="bold"
-            fill="#FFFFFF"
-            stroke="#FFFFFF"
-            strokeWidth={4}
-            strokeLinejoin="round"
-            textAnchor="middle"
-          >
-            {text}
-          </text>
-          <text
-            x={0}
-            y={4}
-            fontSize={11.5}
+            x={tx}
+            y={ty}
+            fontSize={12}
             fontWeight="bold"
             fill="#012F60"
             textAnchor="middle"
+            transform={`rotate(-90, ${tx}, ${ty})`}
           >
             {text}
           </text>
-        </g>
+        );
+      }
+
+      return (
+        <text
+          x={x}
+          y={y - 7}
+          fontSize={12}
+          fontWeight="bold"
+          fill="#012F60"
+          textAnchor="middle"
+        >
+          {text}
+        </text>
       );
     }
 
@@ -304,7 +307,7 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <DimensionOnLine x={midX} y={lineY} text={`${l1} mm`} isVerticalLine={false} />
+            <DimensionAboveLine x={midX} y={lineY} text={`${l1} mm`} isVerticalLine={false} />
           </g>
         );
       } else {
@@ -328,7 +331,7 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <DimensionOnLine x={lineX} y={midY} text={`${l1} mm`} isVerticalLine={true} />
+            <DimensionAboveLine x={lineX} y={midY} text={`${l1} mm`} isVerticalLine={true} />
           </g>
         );
       }
@@ -356,7 +359,7 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <DimensionOnLine x={midX} y={lineY} text={`${l2} mm`} isVerticalLine={false} />
+            <DimensionAboveLine x={midX} y={lineY} text={`${l2} mm`} isVerticalLine={false} />
           </g>
         );
       } else {
@@ -380,7 +383,7 @@
               markerStart="url(#arrowStart)"
               markerEnd="url(#arrowEnd)"
             />
-            <DimensionOnLine x={lineX} y={midY} text={`${l2} mm`} isVerticalLine={true} />
+            <DimensionAboveLine x={lineX} y={midY} text={`${l2} mm`} isVerticalLine={true} />
           </g>
         );
       }
@@ -719,7 +722,6 @@
             </g>
           )}
 
-          {/* Horizontales Teil: Längenangabe direkt über der Maßlinie */}
           {item.inChain && !isVerticalSeg && (
             <g>
               <line
@@ -761,7 +763,6 @@
             </g>
           )}
 
-          {/* Vertikales Teil: Längenangabe vertikal gedreht direkt links/über der Maßlinie */}
           {item.inChain && isVerticalSeg && (
             <g>
               <line
